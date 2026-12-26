@@ -69,6 +69,10 @@ Pour reconstruire la page interactive, lancez `Rscript R/build_site.R` dans un t
 
 Le rendu régénère le rapport et les figures. Il ne contacte pas l’API Riot. La collecte de nouvelles parties est une opération distincte. Les fichiers de configuration, clés et exports personnels doivent rester privés.
 
+## Analyser vos propres parties
+
+`Rscript run_my_analysis.R` télécharge votre historique avec votre clé Riot et crée un tableau de bord local dans `output/`. Chaque rôle joué au moins 20 fois a sa propre analyse. Avec 51 % de parties en Mid et 49 % en ADC, vous passez de l’une à l’autre en haut de la page, ou vous affichez tous les rôles ensemble.
+
 ## Portée et confidentialité
 
 Les observations viennent de mon historique personnel. Les changements de rôle, d’équipement et de contexte limitent les comparaisons entre périodes. Une association observée ne suffit pas à démontrer qu’un choix de jeu provoque une victoire.

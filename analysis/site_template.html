@@ -81,7 +81,7 @@ figure{background:var(--panel);border:1px solid var(--line);border-radius:10px;p
 .mk .bar2,.mk .bar3{width:20px;height:3px;background:var(--ink)}.mk .bar3{transform:rotate(-14deg)}.mk .dash{width:20px;border-top:2px dashed var(--muted)}
 .mk .band{width:34px;height:12px;border-radius:3px;background:linear-gradient(90deg,transparent 15px,var(--muted) 15px 19px,transparent 19px),color-mix(in srgb,var(--muted) 35%,transparent)}.mk:first-child{margin-left:0}
 .kept{display:flex;align-items:center;gap:8px 20px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:14px;line-height:1.4;color:var(--muted)}
-.kept b{display:block;font:500 32px/1.1 var(--title);color:var(--ink)}.kept>i{font-style:normal;font-size:24px;color:var(--c1)}.kept>i+p b{color:var(--strong)}.kept .why{border-left:1px solid var(--line);margin-left:12px;padding-left:28px;font-size:14.5px;max-width:36em}
+.kept b{display:block;font:500 32px/1.1 var(--title);color:var(--ink)}.kept>i{font-style:normal;font-size:24px;color:var(--c1)}.kept>i~i+p b{color:var(--strong)}.maj{border:0;margin:0;padding:0}.maj b{white-space:nowrap}.maj p:first-child b{color:var(--strong)}.kept .why{border-left:1px solid var(--line);margin-left:12px;padding-left:28px;font-size:14.5px;max-width:36em}
 .tree{display:grid;grid-template-columns:calc((100% - 4px)*var(--a)/(var(--a) + var(--b))) 1fr 1fr;gap:4px;text-align:center;font-size:15px;line-height:1.35;color:var(--ink)}
 .tree p{grid-column:1/-1;font-weight:650}.tree>i{grid-column:1/-1;height:16px;margin:2px 27.4% 0 22.6%;border:solid var(--muted);border-width:1px 1px 0;position:relative}
 .tree div{padding:11px 6px 13px;border-top:3px solid;border-radius:0 0 4px 4px}.tree div b{display:block;font:500 30px/1.15 var(--title)}.tree small{display:block;font-size:13px;color:var(--muted)}
@@ -144,7 +144,7 @@ figure{padding:15px 14px 13px}.found b{font-size:27px}.gal,.take,.end,.steps{gri
 #games tr>:first-child{position:sticky;left:0;z-index:1;background:var(--bg);padding-right:12px;box-shadow:1px 0 var(--line)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media(max-width:700px){#nav{padding-right:34px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}}
-@media(max-width:700px){.kept{display:grid;grid-template-columns:auto auto 1fr;gap:8px 14px}.kept .why{border:0;margin:0;padding:0;grid-column:1/-1}}
+@media(max-width:700px){.kept{display:grid;grid-template-columns:auto auto auto auto 1fr;gap:8px 10px;align-items:start}.kept>i{line-height:30px}.kept b{font-size:27px}.maj{grid-template-columns:auto 1fr;gap:12px 26px}.kept .why{border:0;margin:0;padding:0;grid-column:1/-1}}
 @media(max-width:460px){.found b{font-size:22px}#mcmp button{font-size:11.5px;white-space:normal;line-height:1.25}}
 @media(max-width:380px){.brand{font-size:16px;gap:7px}.top{gap:8px}#mcmp button{font-size:11px;white-space:normal;line-height:1.25}.found b{font-size:23px}}
 @media print{
@@ -171,7 +171,7 @@ __CSS__
     <h1>Ai-je progressé en 723 parties ?</h1>
     <p class="lead" id="lead"></p>
     <div class="grid"><figure class="s12" data-chart="hero"><div class="fh"><h2>Mon score de vision par minute</h2><button class="tb" aria-expanded="false">Valeurs</button></div>
-      <p class="sub">En vert, les 338 parties que je compare. En gris, toutes mes parties. Moyenne sur 29 parties au maximum.</p><div class="plot"></div><div class="kept"><p><b>723</b>toutes les parties</p><i aria-label="dont">→</i><p><b>338</b>Support, Normal Draft</p><p class="why">Au début, je jouais surtout en Swiftplay et souvent à un autre rôle. Je mesure donc ma progression sur ces 338 parties.</p></div></figure></div>
+      <p class="sub">En vert, les 338 parties que je compare. En gris, toutes mes parties. Moyenne sur 29 parties au maximum.</p><div class="plot"></div><div class="kept"><p><b>783</b>parties récupérées</p><i aria-label="puis">→</i><p><b>723</b>gardées après nettoyage</p><i aria-label="dont">→</i><p><b>338</b>Support, Normal Draft</p><p class="why">Au début, je jouais surtout en Swiftplay et souvent à un autre rôle. Je mesure donc ma progression sur ces 338 parties.</p></div></figure></div>
     <div class="found" id="found"></div>
   </div>
   <div id="sections"></div>

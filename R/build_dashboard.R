@@ -5,7 +5,7 @@
 #   1. mode = "case_study" -> builds the legacy dashboard (`output/dashboard.html`)
 #      with all 21 ggplot2 figures inlined + calibrated map11 + full editorial case study.
 #   2. mode = "player"     -> builds a personalized standalone HTML dashboard for ANY
-#      LoL player (unlimited accounts, auto-detected main role & home lane, auto phases
+#      LoL player (unlimited accounts, one full analysis per role, auto phases
 #      via real pauses / LoL Splits / calendar months, dynamic Top-5 champions, and
 #      data-driven statistical verdicts computed strictly from R).
 # ==============================================================================
@@ -124,7 +124,18 @@ safe_rhs <- function(df, terms) {
   if (length(keep) == 0) "1" else paste(keep, collapse = " + ")
 }
 
-# Build unified interactive HTML dashboard
+ROLE_LABELS <- c(UTILITY = "Support", BOTTOM = "ADC (Bot)", MIDDLE = "Mid", TOP = "Top", JUNGLE = "Jungle", ALL = "Tous les rôles")
+ROLE_MIN_GAMES <- 20L
+
+# Roles that get their own analysis: the most played one, then every other role with enough games.
+analysed_roles <- function(games, min_games = ROLE_MIN_GAMES) {
+  n <- sort(table(games$role[games$is_pvp_sr & games$role %in% setdiff(names(ROLE_LABELS), "ALL")]), decreasing = TRUE)
+  names(n)[seq_along(n) == 1L | n >= min_games]
+}
+
+# Build unified interactive HTML dashboard.
+# In player mode, `role` limits the analysis to one role ("ALL" keeps every game).
+# With role = NULL, the page holds one analysis per role and a selector to switch between them.
 build_dashboard <- function(mode = c("case_study", "player"),
                             data_dir = "data",
                             out_html = "output/dashboard.html",
@@ -135,8 +146,10 @@ build_dashboard <- function(mode = c("case_study", "player"),
                             phase_method_label = NULL,
                             inline_figures = TRUE,
                             payload_only = FALSE,
-                            read_ranked = TRUE, read_timelines = TRUE) {
+                            read_ranked = TRUE, read_timelines = TRUE, role = NULL) {
   mode <- match.arg(mode)
+  view_role <- role
+  if (mode == "case_study") view_role <- "UTILITY"
 
   matches_csv <- file.path(data_dir, "matches_clean.csv")
   if (!file.exists(matches_csv)) stop("Missing dataset: ", matches_csv)
@@ -147,6 +160,27 @@ build_dashboard <- function(mode = c("case_study", "player"),
 
   if (!any(df_all$is_pvp_sr)) stop("No eligible PvP matches.")
   if (anyDuplicated(df_all$match_id)) stop("Duplicate anonymous match ID.")
+  if (is.null(view_role)) {
+    roles <- analysed_roles(df_all)
+    if (!length(roles) || n_distinct(df_all$role[df_all$is_pvp_sr]) > 1L) roles <- c(roles, "ALL")
+    counts <- vapply(roles, function(r) sum(df_all$is_pvp_sr & (r == "ALL" | df_all$role == r)), 0L)
+    args <- list(mode = mode, data_dir = data_dir, template_html = template_html, player_title = player_title,
+                 phase_method_label = phase_method_label, read_ranked = read_ranked, read_timelines = read_timelines,
+                 map11_png = NULL, payload_only = "json")
+    views <- vapply(roles, function(r) as.character(do.call(build_dashboard, c(args, role = r))), "")
+    shared <- list(roles = data.frame(code = roles, label = ROLE_LABELS[roles], n = counts,
+                                      pct = round(100 * counts / sum(df_all$is_pvp_sr), 1), row.names = NULL),
+                   map11_b64 = image_uri(map11_png))
+    json_str <- paste0(sub("}$", "", toJSON(shared, auto_unbox = TRUE, digits = 4)), ',"views":{',
+                       paste0('"', roles, '":', views, collapse = ","), "}}")
+    if (!isFALSE(payload_only)) return(fromJSON(json_str, simplifyVector = FALSE))
+    write_dashboard(json_str, mode, template_html, out_html)
+    message(sprintf("Dashboard [player] built: %s (%.1f KB | %s)", out_html, file.info(out_html)$size / 1024,
+                    paste(ROLE_LABELS[roles], counts, collapse = ", ")))
+    return(invisible(out_html))
+  }
+  if (mode == "player" && view_role != "ALL") df_all <- df_all[df_all$role == view_role, ]
+  if (!any(df_all$is_pvp_sr)) stop("No eligible PvP matches for this role.")
   # Chronological ordering of unique periods/phases (supports Phase 1..N, LoL Splits, YYYY-MM, or single)
   phase_levels <- (if (mode == "player") filter(df_all, is_pvp_sr) else df_all) %>%
     group_by(phase) %>%
@@ -194,13 +228,13 @@ build_dashboard <- function(mode = c("case_study", "player"),
       )
   }
 
-  # Detect dominant role & corresponding home lane for Roam calculation
-  role_counts <- pvp %>% count(role, sort = TRUE)
-  main_role_code <- if (nrow(role_counts) > 0) role_counts$role[1] else "UTILITY"
-  role_label_map <- c(UTILITY = "Support", BOTTOM = "ADC (Bot)", MIDDLE = "Mid", TOP = "Top", JUNGLE = "Jungle")
+  # Role on display & its home lane for the roam calculation (no single home lane when roles are mixed)
+  main_role_code <- view_role
+  in_role <- function(d) if (main_role_code == "ALL") d else filter(d, role == main_role_code)
   roam_home_map  <- c(UTILITY = "Botlane", BOTTOM = "Botlane", MIDDLE = "Midlane", TOP = "Toplane", JUNGLE = "Jungle alliée")
-  main_role_label <- ifelse(main_role_code %in% names(role_label_map), role_label_map[[main_role_code]], "Multi-rôles")
-  roam_home_zone  <- ifelse(main_role_code %in% names(roam_home_map), roam_home_map[[main_role_code]], "Botlane")
+  main_role_label <- ROLE_LABELS[[main_role_code]]
+  role_phrase     <- if (main_role_code == "ALL") "tous rôles confondus" else paste("en", main_role_label)
+  roam_home_zone  <- if (main_role_code == "ALL") NA_character_ else roam_home_map[[main_role_code]]
   n_accounts      <- n_distinct(df_all$account)
 
   # Optional dictionaries & supplementary CSVs
@@ -222,13 +256,15 @@ build_dashboard <- function(mode = c("case_study", "player"),
   tl_path <- file.path(data_dir, "timelines_support.csv")
   tl <- if (read_timelines && file.exists(tl_path)) {
     read.csv(tl_path, stringsAsFactors = FALSE, encoding = "UTF-8") %>%
+      filter(mode == "case_study" | main_role_code == "ALL" | match_id %in% pvp$match_id) %>%
       mutate(phase = factor(phase, levels = phase_levels)) %>%
       left_join(pvp %>% select(match_id, vision_min, wards_killed_min, session_id), by = "match_id")
   } else tibble()
 
   ev_path <- file.path(data_dir, "map_events_support.csv")
   ev_raw <- if (read_timelines && file.exists(ev_path)) {
-    read.csv(ev_path, stringsAsFactors = FALSE, encoding = "UTF-8")
+    read.csv(ev_path, stringsAsFactors = FALSE, encoding = "UTF-8") %>%
+      filter(mode == "case_study" | main_role_code == "ALL" | match_id %in% pvp$match_id)
   } else tibble()
 
   if (nrow(tl) && (anyDuplicated(tl$match_id) ||
@@ -284,13 +320,13 @@ build_dashboard <- function(mode = c("case_study", "player"),
   pvp_sd <- if (mode == "case_study") {
     pvp %>% filter(role == "UTILITY", queue_type == "Normal Draft")
   } else {
-    pvp %>% filter(role == main_role_code)
+    in_role(pvp)
   }
 
   vis_sd_est <- 0; vis_sd_p <- NA_real_
   if (nrow(pvp_sd) >= 25 && n_phases >= 2 && n_distinct(pvp_sd$session_id) >= 3 &&
       all(c(first_phase, last_phase) %in% pvp_sd$phase)) {
-    rhs <- safe_rhs(pvp_sd, c("phase", "account", "queue_f", "ns(duree_min, 3)"))
+    rhs <- safe_rhs(pvp_sd, c("phase", "role_grp", "account", "queue_f", "ns(duree_min, 3)"))
     if (mode == "case_study") rhs <- "phase + account + ns(duree_min, 3)"
     fit_v <- tryCatch(lm(as.formula(paste("vision_min ~", rhs)), data = pvp_sd), error = function(e) NULL)
     if (!is.null(fit_v)) {
@@ -344,17 +380,17 @@ build_dashboard <- function(mode = c("case_study", "player"),
   }
 
   champ_vs_gen <- tibble(label = character(), est = numeric(), lo = numeric(), hi = numeric(), p = character(), sig = logical())
-  top_supp_ch <- pvp %>% filter(role == main_role_code) %>% count(champion) %>% filter(n >= if (mode == "case_study") 30L else 15L) %>% pull(champion)
-  supp_ch <- pvp %>%
-    filter(role == main_role_code, champion %in% top_supp_ch) %>%
+  top_supp_ch <- in_role(pvp) %>% count(champion) %>% filter(n >= if (mode == "case_study") 30L else 15L) %>% pull(champion)
+  supp_ch <- in_role(pvp) %>%
+    filter(champion %in% top_supp_ch) %>%
     arrange(game_num) %>%
     group_by(champion) %>%
     mutate(champ_exp = row_number(), log2_exp = log2(champ_exp)) %>%
     ungroup() %>%
     mutate(game_in_phase_100 = game_in_phase / 100)
   if (nrow(supp_ch) >= 40 && n_distinct(supp_ch$session_id) >= 3) {
-    rhs1 <- safe_rhs(supp_ch, c("log2_exp", "champion", "account", "phase", "queue_f", "ns(duree_min, 3)"))
-    rhs2 <- safe_rhs(supp_ch, c("log2_exp", "game_in_phase_100", "champion", "account", "phase", "queue_f", "ns(duree_min, 3)"))
+    rhs1 <- safe_rhs(supp_ch, c("log2_exp", "champion", "role_grp", "account", "phase", "queue_f", "ns(duree_min, 3)"))
+    rhs2 <- safe_rhs(supp_ch, c("log2_exp", "game_in_phase_100", "champion", "role_grp", "account", "phase", "queue_f", "ns(duree_min, 3)"))
     m1 <- tryCatch(lm(as.formula(paste("vision_min ~", rhs1)), data = supp_ch), error = function(e) NULL)
     m2 <- tryCatch(lm(as.formula(paste("vision_min ~", rhs2)), data = supp_ch), error = function(e) NULL)
     if (!is.null(m1) && !is.null(m2)) {
@@ -804,7 +840,7 @@ build_dashboard <- function(mode = c("case_study", "player"),
   names(champions_list) <- top5_names
 
   # --- Axe 7 : Oracle Lens, Causality & Map Events ---
-  supp_tr <- if (mode == "case_study") pvp %>% filter(role == "UTILITY") else pvp %>% filter(role == main_role_code)
+  supp_tr <- if (mode == "case_study") pvp %>% filter(role == "UTILITY") else in_role(pvp)
   oracle_by_phase <- supp_tr %>%
     group_by(phase) %>%
     summarise(n = n(), pct = round(mean(has_oracle_lens) * 100, 1),
@@ -813,7 +849,7 @@ build_dashboard <- function(mode = c("case_study", "player"),
 
   or_vis_est <- 0; or_vis_p <- NA_real_
   if (nrow(supp_tr) >= 25 && n_distinct(supp_tr$session_id) >= 3 && length(unique(supp_tr$has_oracle_lens)) == 2) {
-    rhs_o <- safe_rhs(supp_tr, c("has_oracle_lens", "phase", "queue_f", "account", "duree_min"))
+    rhs_o <- safe_rhs(supp_tr, c("has_oracle_lens", "phase", "role_grp", "queue_f", "account", "duree_min"))
     mo <- tryCatch(lm(as.formula(paste("vision_min ~", rhs_o)), data = supp_tr), error = function(e) NULL)
     if (!is.null(mo)) {
       ro <- cluster_tidy(mo, supp_tr$session_id) %>% filter(term == "has_oracle_lensTRUE")
@@ -931,10 +967,10 @@ build_dashboard <- function(mode = c("case_study", "player"),
     list(
       title = "Progression (Vision / min)",
       text = if (is.na(vis_sd_p)) {
-        sprintf("Une seule période détectée ou effectif trop faible en %s (n = %d).", main_role_label, nrow(pvp_sd))
+        sprintf("Une seule période détectée ou effectif trop faible %s (n = %d).", role_phrase, nrow(pvp_sd))
       } else if (vis_sd_p < 0.05) {
-        sprintf("Évolution statistiquement significative entre %s et %s en %s : %+.2f vis/min (p CR1 = %s).",
-                first_phase, last_phase, main_role_label, vis_sd_est, fmt_p(vis_sd_p))
+        sprintf("Évolution statistiquement significative entre %s et %s, %s : %+.2f vis/min (p CR1 = %s).",
+                first_phase, last_phase, role_phrase, vis_sd_est, fmt_p(vis_sd_p))
       } else {
         sprintf("Pas d’évolution statistiquement détectable entre %s et %s (%+.2f vis/min, p = %s).",
                 first_phase, last_phase, vis_sd_est, fmt_p(vis_sd_p))
@@ -966,13 +1002,6 @@ build_dashboard <- function(mode = c("case_study", "player"),
     )
   )
 
-  # Embed official Riot map11.png as base64
-  map11_b64 <- ""
-  if (!is.null(map11_png) && file.exists(map11_png)) {
-    raw_m <- readBin(map11_png, "raw", file.info(map11_png)$size)
-    map11_b64 <- paste0("data:image/png;base64,", gsub("[\r\n]", "", jsonlite::base64_enc(raw_m)))
-  }
-
   # Assemble JSON payload
   payload <- list(
     app_mode = mode,
@@ -988,7 +1017,7 @@ build_dashboard <- function(mode = c("case_study", "player"),
       n_all = n_all, n_pvp = n_pvp, n_sess = n_sess,
       n_bots = n_bots, n_remakes = n_remakes, n_aram = n_aram,
       span_mo = span_mo, wr_global = round(mean(pvp$win) * 100, 1),
-      supp_pct = round(mean(pvp$role == main_role_code) * 100, 1),
+      supp_pct = round(nrow(in_role(pvp)) / nrow(pvp) * 100, 1),
       n_timelines = nrow(tl), n_map_events = length(map_events_mat),
       vis_sd_gain = round(vis_sd_est, 3),
       vis_sd_p = fmt_p(vis_sd_p),
@@ -1067,7 +1096,7 @@ build_dashboard <- function(mode = c("case_study", "player"),
     ),
     map_events = map_events_mat,
     map_champs = map_champ_levels,
-    map11_b64 = map11_b64,
+    map11_b64 = image_uri(map11_png),
     matches = matches_compact
   )
 
@@ -1076,7 +1105,24 @@ build_dashboard <- function(mode = c("case_study", "player"),
     payload$temporal$available <- temporal_ok
   }
   json_str <- toJSON(payload, auto_unbox = TRUE, digits = 4, na = "null")
+  if (identical(payload_only, "json")) return(json_str)
   if (payload_only) return(fromJSON(json_str, simplifyVector = FALSE))
+  n_inlined <- write_dashboard(json_str, mode, template_html, out_html, figures_dir, inline_figures)
+  message(sprintf(
+    "Dashboard [%s] built: %s (%.1f KB | %d PvP | %d periods | %d figures inlined)",
+    mode, out_html, file.info(out_html)$size / 1024, n_pvp, n_phases, n_inlined
+  ))
+  invisible(out_html)
+}
+
+# Embed the official Riot map as base64
+image_uri <- function(path) {
+  if (is.null(path) || !file.exists(path)) return("")
+  paste0("data:image/png;base64,", gsub("[\r\n]", "", jsonlite::base64_enc(readBin(path, "raw", file.info(path)$size))))
+}
+
+# Put the data in the page template and write one standalone file
+write_dashboard <- function(json_str, mode, template_html, out_html, figures_dir = NULL, inline_figures = FALSE) {
   json_str <- gsub("</", "<\\/", json_str, fixed = TRUE)
 
   tpl <- paste(readLines(template_html, encoding = "UTF-8", warn = FALSE), collapse = "\n")
@@ -1107,12 +1153,7 @@ build_dashboard <- function(mode = c("case_study", "player"),
   con <- file(out_html, open = "wb")
   writeBin(charToRaw(enc2utf8(out)), con)
   close(con)
-
-  message(sprintf(
-    "Dashboard [%s] built: %s (%.1f KB | %d PvP | %d periods | %d figures inlined)",
-    mode, out_html, file.info(out_html)$size / 1024, n_pvp, n_phases, n_inlined
-  ))
-  invisible(out_html)
+  n_inlined
 }
 
 # Run directly when invoked via `Rscript R/build_dashboard.R`

@@ -17,6 +17,7 @@ library(dplyr)
 #' @param matches_clean Data frame loaded from `data/matches_clean.csv`.
 #' @param item_dict Data frame loaded from `data/item_dictionary.csv`.
 #' @param sample_per_phase Maximum Support PvP matches to sample per phase (default: 55; all Phase 3 included).
+#' @param role_filter Riot role codes to keep. Each role gets its own sample in each phase. "ALL" keeps every role.
 #' @param region Routing region (default: "europe").
 #' @param cache_file Local gitignored cache file.
 #' @param api_key Optional Riot API key (falls back to `get_riot_api_key()`).
@@ -37,8 +38,8 @@ fetch_support_timelines <- function(json_files,
   # and match back to full Riot matchId ("EUW1_...") inside the raw JSON archives.
   clean_supp <- matches_clean %>%
     filter(is_pvp_sr)
-  if (!is.null(role_filter) && nzchar(role_filter) && toupper(role_filter) != "ALL") {
-    clean_supp <- clean_supp %>% filter(role == role_filter)
+  if (length(role_filter) && !identical(toupper(role_filter), "ALL")) {
+    clean_supp <- clean_supp %>% filter(role %in% role_filter)
   }
   clean_supp <- clean_supp %>%
     mutate(key = paste(account, date_heure, champion, sep = "|"))
@@ -46,7 +47,7 @@ fetch_support_timelines <- function(json_files,
   # Deterministic stratified sample across all phases (balanced representation)
   set.seed(42)
   sampled_supp <- clean_supp %>%
-    group_by(phase) %>%
+    group_by(role, phase) %>%
     group_modify(~ {
       n_take <- min(nrow(.x), as.integer(sample_per_phase))
       idx <- sort(sample(seq_len(nrow(.x)), size = n_take))
@@ -127,7 +128,7 @@ fetch_support_timelines <- function(json_files,
   cache_keys <- vapply(target_meta, function(x) paste("v2", x$raw_mid, x$my_pid, sep = ":"), "")
   missing_mids <- needed_mids[!cache_keys %in% names(tl_cache)]
   message(sprintf(
-    "Support Timelines: %d sampled matches across phases (%d cached, %d to fetch)",
+    "Timelines: %d sampled matches across phases (%d cached, %d to fetch)",
     length(needed_mids), length(needed_mids) - length(missing_mids), length(missing_mids)
   ))
 
@@ -244,7 +245,7 @@ fetch_support_timelines <- function(json_files,
       if (i %% 20 == 0 || i == length(missing_mids)) {
         dir.create(dirname(cache_file), recursive = TRUE, showWarnings = FALSE)
         write_json(tl_cache, cache_file, auto_unbox = TRUE, na = "null", digits = NA)
-        message(sprintf("   Progress: %d / %d Support timelines fetched", i, length(missing_mids)))
+        message(sprintf("   Progress: %d / %d timelines fetched", i, length(missing_mids)))
       }
       Sys.sleep(1.2)
     }

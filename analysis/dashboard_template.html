@@ -214,6 +214,29 @@ body::before {
 }
 .hub-tab.active .tab-num { background: var(--accent-soft); color: var(--accent); opacity: 1; }
 
+/* One analysis per role (player mode) */
+.role-switch {
+  position: sticky; top: 68px; z-index: 40;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-bottom: 18px; padding: 8px 12px;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.role-switch[hidden] { display: none; }
+.role-switch > span { font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-right: 4px; }
+.role-btn {
+  border: 1px solid transparent; border-radius: 99px; background: var(--bg-subtle);
+  color: var(--ink-2); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
+  padding: 7px 13px; cursor: pointer; white-space: nowrap;
+}
+.role-btn small { font-size: 11.5px; font-weight: 500; opacity: 0.8; margin-left: 5px; }
+.role-btn:hover { color: var(--ink); border-color: var(--border); }
+.role-btn.active { background: var(--ink); color: var(--bg-elev); }
+@media (max-width: 720px) {
+  .role-switch { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 6px 8px; }
+  .role-switch > span { display: none; }
+}
+
 /* Right Controls */
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .persona-switch {
@@ -1357,6 +1380,7 @@ table.data-tbl tbody tr:last-child td { border-bottom: none; }
 
   <main class="main-content">
     <div class="container-editorial">
+      <div class="role-switch" id="role-switch" role="group" aria-label="Rôle analysé" hidden></div>
 
       <!-- ==================== HUB 1 : SYNTHÈSE & PROGRESSION ==================== -->
       <section class="hub-panel active" id="hub1" role="tabpanel">
@@ -1942,7 +1966,7 @@ table.data-tbl tbody tr:last-child td { border-bottom: none; }
           <div class="roam-panel">
             <div class="roam-head">
               <div>
-                <h3 style="margin:0 0 3px;font-size:15.5px;">Indice de Roam — Déplacements hors Botlane</h3>
+                <h3 style="margin:0 0 3px;font-size:15.5px;">Indice de Roam — Déplacements hors <span class="roam-home">Botlane</span></h3>
                 <p class="sub-caption" style="margin:0;">Synchronisé avec les filtres Mode &amp; Phase(s) · cliquez sur une ligne ou une cellule pour filtrer la carte</p>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -1968,7 +1992,7 @@ table.data-tbl tbody tr:last-child td { border-bottom: none; }
               <span><i class="roam-swatch" style="background:var(--accent);opacity:0.4;"></i>Total hors Botlane &amp; Base alliée (incl. Dragon &amp; Jungle alliée)</span>
               <span><i class="roam-swatch" style="background:var(--accent);"></i>Roam profond (Midlane, Rivière, Toplane, Baron, Jungle ennemie)</span>
             </div>
-            <p style="font-size:11.5px;color:var(--ink-muted);margin:10px 0 0;">
+            <p class="case-only" style="font-size:11.5px;color:var(--ink-muted);margin:10px 0 0;">
               <strong>Note méthodologique &amp; contrôle des biais :</strong> Mesuré sur les 3 428 événements de combat (<code>DEATH</code> / <code>TAKEDOWN</code>) des 198 timelines Support (roams d’impact). En Early (&lt; 15 min), <strong>Milio (36,2 %)</strong>, <strong>Nami (31,5 %)</strong> et <strong>Mel (29,6 %)</strong> sortent plus tôt de Botlane que <strong>Brand (15,9 %</strong>, <em>n</em> = 16 parties). <em>Contrôle des facteurs de confusion :</em> utilisez les filtres <strong>Classic / Swiftplay</strong> et la <strong>Matrice Champ × Phase</strong> ci-dessus pour constater que l’écart Brand persiste à phase et mode égaux (<code>OR Milio vs Brand = 3,17</code>, <em>p</em> = 0,0004), tandis que le mode <strong>Swiftplay</strong> gonfle nettement le roam early (<code>OR = 1,74</code>, <em>p</em> = 0,0029 — ex. Nami 37,6 % en Swiftplay vs 19,8 % en Classic).
             </p>
           </div>
@@ -2260,7 +2284,12 @@ table.data-tbl tbody tr:last-child td { border-bottom: none; }
 (() => {
   'use strict';
 
-  const DATA = JSON.parse(document.getElementById('lol-data').textContent);
+  // Player mode holds one analysis per role. The address keeps the role on display: #MIDDLE, #BOTTOM…
+  const PACK = JSON.parse(document.getElementById('lol-data').textContent);
+  const ROLES = PACK.roles || [];
+  const [askedRole, askedHub, askedY] = location.hash.slice(1).split('/');
+  const roleCode = ROLES.length ? (ROLES.find(r => r.code === askedRole) || ROLES[0]).code : null;
+  const DATA = roleCode ? { ...PACK.views[roleCode], map11_b64: PACK.map11_b64 } : PACK;
 
   // ---------- Helpers ----------
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -3047,7 +3076,7 @@ table.data-tbl tbody tr:last-child td { border-bottom: none; }
         <div class="champ-card-head">
           <h3 class="champ-name">${p.name}</h3>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span class="badge badge-muted">n = ${p.n} · ${p.role_supp_pct}% Supp</span>
+            <span class="badge badge-muted">n = ${p.n} ${DATA.app_mode === 'player' ? '' : `· ${p.role_supp_pct}% Supp`}</span>
             ${p.small_sample ? `<span class="badge badge-warn" title="Effectif inférieur à 50 parties : interpréter avec son IC 95 %">⚠ Petit effectif (n &lt; 50)</span>` : ''}
           </div>
         </div>
@@ -3138,8 +3167,8 @@ table.data-tbl tbody tr:last-child td { border-bottom: none; }
     if (mode === 'timing' || mode === 'adoption') {
       const isTim = mode === 'timing';
       $('#oracle-sub').textContent = isTim
-        ? `Minute médiane du passage au Brouilleur · Kruskal-Wallis p = ${DATA.items.oracle_kw_p}`
-        : `Part des parties Support terminées avec Brouilleur · Gain CR1 ajusté : +${fmtFr(DATA.items.oracle_gain_vis, 2)} vis/min (p = ${DATA.items.oracle_gain_p})`;
+        ? 'Minute médiane du passage au Brouilleur' + (DATA.items.oracle_kw_p === 'NA' ? '' : ` · Kruskal-Wallis p = ${DATA.items.oracle_kw_p}`)
+        : `Part des parties terminées avec Brouilleur (${DATA.main_role_label})` + (DATA.items.oracle_gain_p === 'NA' ? '' : ` · Écart CR1 ajusté : ${DATA.items.oracle_gain_vis < 0 ? '−' : '+'}${fmtFr(Math.abs(DATA.items.oracle_gain_vis), 2)} vis/min (p = ${DATA.items.oracle_gain_p})`);
 
       const rows = isTim ? DATA.items.oracle_timing : DATA.items.oracle_phase;
       const W = 460, H = 220, padL = 42, padR = 16, padT = 22, padB = 42;
@@ -4403,7 +4432,7 @@ table.data-tbl tbody tr:last-child td { border-bottom: none; }
       const hk = $('.hero-kicker'); if (hk) hk.textContent = `Tableau de bord personnel · API Riot Match-v5 · ${DATA.phase_method_label || 'Périodes auto'}`;
       const h1 = $('.hero h1'); if (h1) h1.textContent = `Analyse statistique personnalisée — ${pTitle}`;
       const hl = $('.hero-lead');
-      if (hl) hl.innerHTML = `Sur <strong>${DATA.meta.n_all} parties</strong> extraites (${DATA.meta.n_pvp} PvP exploitables, ${DATA.meta.n_sess} sessions, ${DATA.n_accounts || 1} compte(s)), ce tableau de bord calcule automatiquement votre progression, vos biais de file, votre profil champions et vos déplacements sur la Faille (rôle principal détecté : <strong>${DATA.main_role_label || 'Multi'}</strong> · zone d’ancrage : <strong>${ROAM_HOME_ZONE}</strong>).`;
+      if (hl) hl.innerHTML = `Sur <strong>${DATA.meta.n_all} parties</strong> extraites (${DATA.meta.n_pvp} PvP exploitables, ${DATA.meta.n_sess} sessions, ${DATA.n_accounts || 1} compte(s)), ce tableau de bord calcule automatiquement votre progression, vos biais de file, votre profil champions et vos déplacements sur la Faille (${DATA.roam_home_zone ? `rôle affiché : <strong>${DATA.main_role_label}</strong> · zone d’ancrage : <strong>${ROAM_HOME_ZONE}</strong>` : 'tous rôles confondus'}).`;
 
       // Hide Manon case-study-only static figures & show data-driven verdicts
       $$('.case-only, #sec-bento, .method-box, #duel-presets, .sec-sub, .persona-switch, [data-persona-set], .callout').forEach(el => { el.style.display = 'none'; });
@@ -4460,7 +4489,40 @@ table.data-tbl tbody tr:last-child td { border-bottom: none; }
         if (hero) hero.insertAdjacentElement('afterend', vWrap);
       }
 
-      // Update roam KPI label with player's detected home lane
+      if (ROLES.length > 1) {
+        const bar = $('#role-switch');
+        bar.hidden = false;
+        bar.innerHTML = '<span>Rôle analysé</span>' + ROLES.map(r => `<button class="role-btn${r.code === roleCode ? ' active' : ''}" data-role="${r.code}" aria-pressed="${r.code === roleCode}">${r.label}<small>${r.n} parties${r.code === 'ALL' ? '' : ` · ${fmtFr(r.pct, 0)} %`}</small></button>`).join('');
+        // Reload on the same tab and at the same height, so two roles can be compared on the same chart.
+        bar.addEventListener('click', e => {
+          const b = e.target.closest('[data-role]');
+          if (!b || b.dataset.role === roleCode) return;
+          location.hash = `${b.dataset.role}/${activeHub}/${Math.round(window.scrollY)}`;
+          location.reload();
+        });
+      }
+      // Figures of the case study written in the page: replace them with this player's, or hide them.
+      const setText = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
+      const nEvents = DATA.map_events.length.toLocaleString('fr-FR');
+      setText('#sec-audit .sec-title', `Nettoyage des ${DATA.meta.n_all} parties et files de jeu par période`);
+      setText('#sec-snowball .sec-kicker', `Axe 4 · Modèle logistique en direct (n = ${DATA.snowball.n} parties ≥ 15 min)`);
+      setText('#sec-duel .sec-kicker', `Axe 6 · ${DATA.champions.order.length} champions les plus joués (${fmtFr(DATA.champions.share_pct, 1)} % des parties PvP)`);
+      setText('#sec-items .sec-kicker', `Axe 7 · Riot Data Dragon & Timelines (n = ${DATA.meta.n_timelines})`);
+      setText('#sec-map2d .sec-kicker', `Axe 7 · Position des combats (${nEvents} événements)`);
+      $$('#sec-audit h3 .badge, #sec-prog h3 .badge, #sec-tilt-macro h3 .badge').forEach(el => {
+        el.style.display = 'none';
+        const caption = el.closest('h3').parentElement.querySelector('.sub-caption');
+        if (caption && /61 % en P1|0,667/.test(caption.textContent)) caption.style.display = 'none';
+      });
+      $$('.sidebar-label').forEach(el => { if (el.textContent === 'Mode de lecture') el.parentElement.style.display = 'none'; });
+      $$('.roam-home').forEach(el => { el.textContent = ROAM_HOME_ZONE; });
+      // Mixed roles have no common home lane: no roam rate.
+      if (!DATA.roam_home_zone) {
+        $$('.roam-panel').forEach(el => { el.style.display = 'none'; });
+        $('#map-kpi-roam').parentElement.style.display = 'none';
+      }
+
+      // Update roam KPI label with the home lane of the role on display
       const roamKpi = $('#map-kpi-roam');
       if (roamKpi && roamKpi.previousElementSibling) {
         roamKpi.previousElementSibling.textContent = `% Roam (hors ${ROAM_HOME_ZONE})`;
@@ -4496,6 +4558,11 @@ table.data-tbl tbody tr:last-child td { border-bottom: none; }
     updateExplorer();
     renderGlossary();
     animateCountUps();
+    if (ROLES.length > 1) {
+      if (/^hub[1-4]$/.test(askedHub || '')) switchHub(askedHub);
+      if (+askedY) setTimeout(() => window.scrollTo(0, +askedY), 60);
+      if (askedRole) history.replaceState(null, '', '#' + roleCode);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);

@@ -5,8 +5,9 @@
 # Permet à n'importe quel joueur de réunir autant de comptes Riot qu'il le
 # souhaite (1, 2, 5, 10+ comptes, sans anonymisation obligatoire), télécharger
 # son historique via l'API Riot Match-v5 et générer son propre dashboard HTML
-# interactif 100 % autonome (carte 2D, matrice de roam adaptée à son rôle
-# principal, duel Top-5 champions, validation temporelle & verdicts auto).
+# interactif 100 % autonome (carte 2D, matrice de roam, duel Top-5 champions,
+# validation temporelle & verdicts auto). Chaque rôle joué au moins 20 fois a sa
+# propre analyse : un sélecteur en haut de la page permet de passer de l'un à l'autre.
 #
 # Utilisation :
 #   Rscript run_my_analysis.R
@@ -99,7 +100,7 @@ anonymize <- anon_ans %in% c("o", "oui", "y", "yes")
 max_m <- suppressWarnings(as.integer(ask_line("Nombre max de parties par compte (défaut: 1000) : ", "1000")))
 if (is.na(max_m) || max_m < 1L) max_m <- 1000L
 
-do_tl <- tolower(ask_line("Télécharger les Timelines pour la carte 2D & matrice de Roam (~2 min) ? [O/n] : ", "o")) %in% c("o", "oui", "y", "yes", "")
+do_tl <- tolower(ask_line("Télécharger les Timelines pour la carte 2D & matrice de Roam (quelques minutes par rôle) ? [O/n] : ", "o")) %in% c("o", "oui", "y", "yes", "")
 do_rk <- tolower(ask_line("Consulter le rang visible des autres joueurs en Ranked Solo/Duo (League-v4) ? [o/N] : ", "n")) %in% c("o", "oui", "y", "yes")
 
 # Dossier local gitignoré pour ce joueur
@@ -177,9 +178,12 @@ phase_method_lbl <- dplyr::recode(
 write.csv(df_clean, file.path(data_dir, "matches_clean.csv"), row.names = FALSE, fileEncoding = "UTF-8")
 pvp_only <- df_clean %>% filter(is_pvp_sr)
 if (!nrow(pvp_only)) stop("Aucune partie PvP compatible dans la sélection.")
-main_role <- if (nrow(pvp_only) > 0) (pvp_only %>% count(role, sort = TRUE) %>% pull(role))[1] else "ALL"
-message(sprintf("Dataset prêt : %d parties totales (%d PvP) | Découpage : %s | Rôle principal : %s",
-                nrow(df_clean), nrow(pvp_only), phase_method_lbl, main_role))
+roles <- analysed_roles(df_clean)
+if (!length(roles)) roles <- "ALL"
+role_games <- vapply(roles, function(r) if (r == "ALL") nrow(pvp_only) else sum(pvp_only$role == r), 0L)
+message(sprintf("Dataset prêt : %d parties totales (%d PvP) | Découpage : %s | Rôles analysés : %s",
+                nrow(df_clean), nrow(pvp_only), phase_method_lbl,
+                paste0(ROLE_LABELS[roles], " (", role_games, ")", collapse = ", ")))
 
 # 8. Timelines & Ranked optionnels
 cat("\n--- Étape 3/4 : Modules optionnels (Timelines & Ranked) ---\n")
@@ -192,7 +196,7 @@ if (isTRUE(do_tl) && nrow(pvp_only) >= 10) {
     private_index      = private_index,
     item_dict          = item_dict,
     sample_per_phase   = 45L,
-    role_filter        = main_role,
+    role_filter        = roles,
     region             = region,
     cache_file         = file.path(data_dir, "cache_timelines.local.json"),
     api_key            = api_key,
