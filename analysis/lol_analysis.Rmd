@@ -1,0 +1,2297 @@
+---
+title: "Mon parcours sur League of Legends"
+subtitle: "Comment distinguer mes progrès des changements de contexte de jeu ?"
+author: "Étude statistique en R · 783 parties · 7 axes · 21 figures ggplot2"
+date: "22 décembre 2026"
+output:
+  html_document:
+    theme: flatly
+    highlight: tango
+    toc: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    number_sections: false
+    code_folding: hide
+    df_print: paged
+  github_document:
+    toc: true
+    toc_depth: 3
+    html_preview: false
+---
+
+```{r html-assets, echo=FALSE, results='asis'}
+if (.Platform$OS.type == "windows" && !l10n_info()[["UTF-8"]]) {
+  invisible(Sys.setlocale("LC_CTYPE", ""))
+}
+if (knitr::is_html_output(excludes = c("markdown", "gfm"))) {
+  cat('
+<style>
+.case-box {
+  background: #F8FAFC;
+  border-left: 4px solid #2563EB;
+  padding: 12px 16px;
+  margin: 14px 0;
+  border-radius: 4px;
+}
+.guide-box {
+  background: #F0FDF4;
+  border-left: 4px solid #16A34A;
+  padding: 10px 15px;
+  margin: 10px 0 16px 0;
+  border-radius: 4px;
+  font-size: 0.95em;
+}
+.limit-box {
+  background: #FFFBEB;
+  border-left: 4px solid #F59E0B;
+  padding: 10px 15px;
+  margin: 10px 0 18px 0;
+  border-radius: 4px;
+  font-size: 0.94em;
+}
+/* Sommaire repliable */
+#TOC { margin-top: 40px; max-height: calc(100vh - 90px); }
+#TOC .tocify-item { padding: 6px 9px; }
+.toc-content ol > li { margin-bottom: 0.65em; }
+.toc-content table { display: block; max-width: 100%; overflow-x: auto; }
+.toc-content th, .toc-content td { padding: 7px; vertical-align: top; }
+.toc-content tr:nth-child(even) { background: #F1F5F9; }
+@media (max-width: 767px) {
+  #TOC { max-height: 48vh; overflow-y: auto; }
+  .toc-content { padding: 0 16px; }
+}
+@media print {
+  #toc-toggle-btn { display: none; }
+}
+#toc-toggle-btn {
+  position: fixed;
+  top: 14px;
+  left: max(14px, calc(50% - 585px));
+  z-index: 9999;
+  background: #0F172A;
+  color: #F8FAFC;
+  border: none;
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+#toc-toggle-btn:hover { background: #2563EB; transform: translateY(-1px); }
+body.toc-collapsed .col-xs-12.col-sm-4.col-md-3 { display: none !important; }
+body.toc-collapsed .toc-content { width: 100% !important; max-width: 1120px; margin: 0 auto !important; float: none !important; padding-top: 48px; }
+
+/* Agrandissement des graphiques au clic */
+.toc-content img, .main-container img {
+  cursor: zoom-in;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  border-radius: 4px;
+}
+.toc-content img:hover, .main-container img:hover {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+}
+#img-lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(15, 23, 42, 0.90);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 20px;
+  cursor: zoom-out;
+}
+#img-lightbox.open { display: flex; }
+#img-lightbox img {
+  max-width: 96vw;
+  max-height: 90vh;
+  background: #FFFFFF;
+  padding: 8px;
+  border-radius: 6px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  cursor: default;
+}
+#img-lightbox-hint {
+  color: #CBD5E1;
+  font-size: 13px;
+  margin-top: 10px;
+}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // 1. Bouton pour fermer / rouvrir le sommaire (TOC)
+  var tocCol = document.querySelector(".col-xs-12.col-sm-4.col-md-3");
+  if (tocCol) {
+    var btn = document.createElement("button");
+    btn.id = "toc-toggle-btn";
+    btn.type = "button";
+    btn.textContent = "\u2715 Fermer le sommaire";
+    btn.addEventListener("click", function() {
+      var collapsed = document.body.classList.toggle("toc-collapsed");
+      btn.textContent = collapsed ? "\u2630 Ouvrir le sommaire" : "\u2715 Fermer le sommaire";
+    });
+    document.body.appendChild(btn);
+  }
+
+  // 2. Lightbox plein ecran au clic sur chaque image
+  var lb = document.createElement("div");
+  lb.id = "img-lightbox";
+  lb.innerHTML = `<img id="img-lightbox-src" src="" alt="Zoom"><div id="img-lightbox-hint">Cliquer n\u2019importe o\u00f9 ou appuyer sur \u00c9chap pour fermer</div>`;
+  document.body.appendChild(lb);
+
+  var lbImg = document.getElementById("img-lightbox-src");
+  lb.addEventListener("click", function(e) {
+    if (e.target === lb || e.target.id === "img-lightbox-hint") lb.classList.remove("open");
+  });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") lb.classList.remove("open");
+  });
+
+  document.querySelectorAll(".toc-content img, .main-container img").forEach(function(img) {
+    img.title = "Cliquer pour agrandir";
+    img.addEventListener("click", function() {
+      lbImg.src = img.src;
+      lb.classList.add("open");
+    });
+  });
+});
+</script>
+')
+}
+```
+
+```{r setup, include=FALSE}
+set.seed(42)
+# J’utilise la virgule décimale dans les tableaux et les graphiques.
+options(OutDec = ",")
+fr <- function(...) gsub("(?<=[0-9])[.](?=[0-9])", ",", sprintf(...), perl = TRUE)
+knitr::opts_chunk$set(
+  echo       = knitr::is_html_output(excludes = c("markdown", "gfm")),
+  message    = FALSE,
+  warning    = FALSE,
+  fig.width  = 10.2,
+  fig.height = 5.4,
+  dpi        = 160,
+  fig.align  = "center",
+  fig.path   = if (knitr::is_html_output(excludes = c("markdown", "gfm"))) "../reports/rebuilt/" else "../reports/figures/"
+)
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+library(patchwork)
+library(forcats)
+library(knitr)
+library(splines)
+library(rstatix)
+
+# Palette homogène pour toute l'étude de cas
+PAL_PHASE <- c(
+  "Phase 1" = "#2563EB",
+  "Phase 2" = "#10B981",
+  "Phase 3" = "#F59E0B",
+  "Phase 4" = "#8B5CF6",
+  "Phase 5" = "#EC4899"
+)
+PAL_WIN <- c("Défaite" = "#DC2626", "Victoire" = "#16A34A")
+
+theme_lol <- function(base_size = 11) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title       = element_text(face = "bold", size = base_size + 2.2, color = "#0F172A"),
+      plot.subtitle    = element_text(color = "#475569", size = base_size - 0.6, margin = margin(b = 9)),
+      plot.caption     = element_text(color = "#64748B", size = base_size - 2),
+      axis.title       = element_text(face = "bold", color = "#1E293B"),
+      panel.grid.minor = element_blank(),
+      strip.text       = element_text(face = "bold", size = base_size, color = "#0F172A"),
+      strip.background = element_rect(fill = "#F1F5F9", color = NA),
+      legend.position  = "bottom",
+      legend.title     = element_text(face = "bold")
+    )
+}
+
+# Intervalle de confiance de Wilson pour une proportion
+wilson_ci <- function(k, n, z = 1.96) {
+  p <- k / n
+  denom <- 1 + z^2 / n
+  center <- (p + z^2 / (2 * n)) / denom
+  half <- (z * sqrt((p * (1 - p) + z^2 / (4 * n)) / n)) / denom
+  list(low = pmax(0, center - half), high = pmin(1, center + half))
+}
+
+# AUC exacte via rangs de Mann-Whitney
+calc_auc <- function(y, prob) {
+  r <- rank(prob)
+  n1 <- sum(y == 1)
+  n0 <- sum(y == 0)
+  (sum(r[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0)
+}
+
+# Formatage uniforme des p-valeurs
+fmt_p <- function(p) {
+  vapply(p, function(x) {
+    if (is.na(x)) return("NA")
+    if (x < 0.001) formatC(x, format = "e", digits = 2) else fr("%.4f", x)
+  }, character(1))
+}
+
+# Estimateur sandwich CR1 robuste regroupé par session (sans dépendance externe)
+cluster_tidy <- function(fit, cluster, exponentiate = FALSE) {
+  X <- model.matrix(fit)
+  n <- nrow(X); k <- ncol(X)
+  cl <- as.factor(cluster)
+  G <- nlevels(cl)
+
+  if (inherits(fit, "glm")) {
+    w <- fit$weights
+    u <- X * (w * residuals(fit, type = "working"))
+    bread <- summary(fit)$cov.unscaled
+    adj <- (G / (G - 1)) * ((n - 1) / (n - k))
+  } else {
+    u <- X * residuals(fit)
+    bread <- summary(fit)$cov.unscaled
+    adj <- (G / (G - 1)) * ((n - 1) / (n - k))
+  }
+
+  S_g <- rowsum(u, cl, reorder = FALSE)
+  V <- adj * (bread %*% crossprod(S_g) %*% bread)
+  se <- sqrt(diag(V))
+  est <- coef(fit)
+  stat <- est / se
+  pval <- if (inherits(fit, "glm")) 2 * pnorm(-abs(stat)) else 2 * pt(-abs(stat), df = G - 1)
+  crit <- if (inherits(fit, "glm")) qnorm(0.975) else qt(0.975, df = G - 1)
+  lo <- est - crit * se
+  hi <- est + crit * se
+
+  if (isTRUE(exponentiate)) {
+    est <- exp(est); lo <- exp(lo); hi <- exp(hi)
+  }
+
+  tibble(
+    term      = names(est),
+    estimate  = as.numeric(est),
+    std.error = as.numeric(se),
+    statistic = as.numeric(stat),
+    p.value   = as.numeric(pval),
+    conf.low  = as.numeric(lo),
+    conf.high = as.numeric(hi)
+  )
+}
+
+# Score standardisé plafonné à ±3
+z_cap <- function(x) {
+  s <- sd(x, na.rm = TRUE)
+  if (is.na(s) || s == 0) return(rep(0, length(x)))
+  pmax(-3, pmin(3, (x - mean(x, na.rm = TRUE)) / s))
+}
+```
+
+```{r load-data, include=FALSE}
+source("../R/study_data.R", local = TRUE)
+# La date de substitution conserve seulement l’ordre des parties.
+df_all <- read_games("../data/matches_clean.csv") %>%
+  arrange(date_heure) %>%
+  select(-date_heure)
+
+phase_levels <- paste("Phase", sort(unique(as.integer(gsub("Phase ", "", df_all$phase)))))
+df_all <- df_all %>% mutate(phase = factor(phase, levels = phase_levels))
+
+pvp <- df_all %>%
+  filter(is_pvp_sr) %>%
+  # Les lignes suivent déjà l’ordre des parties.
+  mutate(
+    game_num   = row_number(),
+    mode_clean = factor(mode_clean, levels = c("Swiftplay", "Classic (Draft/Ranked)")),
+    queue_f    = factor(queue_type, levels = c("Normal Draft", "Swiftplay", "Ranked Flex", "Ranked Solo/Duo")),
+    role_grp   = factor(
+      case_when(
+        role == "UTILITY" ~ "Support",
+        role == "BOTTOM"  ~ "Bot (ADC)",
+        TRUE              ~ "Other"
+      ),
+      levels = c("Support", "Bot (ADC)", "Other")
+    ),
+    resultat = factor(resultat, levels = c("Défaite", "Victoire"))
+  )
+
+n_all     <- nrow(df_all)
+n_pvp     <- nrow(pvp)
+n_sess    <- n_distinct(pvp$session_id)
+n_bots    <- sum(df_all$mode_clean == "Co-op vs. AI")
+n_remakes <- sum(df_all$is_remake)
+n_aram    <- sum(df_all$mode_clean == "ARAM" & !df_all$is_remake)
+stopifnot(n_all == 783, n_pvp == 723, n_sess == 244, n_bots == 32)
+```
+
+# Ce que j’ai appris
+
+<div class="case-box">
+
+En Support, dans la file *Normal Draft*, je suis passée de **1,29 à 1,84 point de vision par minute** entre les phases 1 et 4. Entre-temps, Riot a modifié les règles de vision. Pour suivre mes habitudes de jeu, j’ai aussi compté les balises que je pose.
+
+J’ai recueilli **`r n_all` parties** sur deux comptes avec l’API Match-v5 de Riot. J’en ai retenu **`r n_pvp` PvP** (joueur contre joueur), réparties sur **`r n_sess` sessions** et quatre phases. J’ai aussi étudié **198 chronologies** de parties en Support et **3 428 événements** de combat.
+
+</div>
+
+Les calculs et les graphiques sont détaillés dans le [code R Markdown](../analysis/lol_analysis.Rmd).
+
+## Six résultats à retenir
+
+1. **Vision.** Sur 338 parties en Support et en Normal Draft, j’estime l’écart entre les phases 4 et 1 à +0,52 point par minute à compte égal. Avec un indicateur pour la mise à jour 26.1, l’écart est de +0,17 (intervalle de confiance à 95 % de −0,11 à +0,45). Pour 30 minutes de jeu, je pose respectivement **3,13 et 4,42 balises de plus** selon le modèle.
+2. **Sélection des parties.** Le numéro de file m’a permis de repérer **32 parties contre l’IA** que Riot avait rangées dans la catégorie Swiftplay du champ `gameMode`. J’en ai gagné 31.
+3. **Séries de défaites.** À partir de la troisième partie d’une session, j’ai gagné 34 fois sur 68 après au moins deux défaites de suite et 113 fois sur 233 sinon. Je ne détecte pas de baisse nette.
+4. **Classification des victoires.** Avec les bilans de fin de partie, mon modèle atteint une **AUC de 0,862**, une **pente de calibration de 0,97** et un **score de Brier de 0,151** sur les 159 parties de la phase 4.
+5. **Champions.** Mes cinq champions les plus joués représentent 632 parties sur 723. Avec Ahri, j’ai gagné 15 fois sur 23 avant 32 minutes et 3 fois sur 20 à partir de 32 minutes. J’ai choisi cette comparaison après avoir examiné les résultats.
+6. **Équipement.** En Support, j’ai terminé 52,9 % de mes parties avec le Brouilleur oraculaire en phase 1. En Normal Draft, cette proportion atteignait déjà 83 %. La répartition des files compte dans la comparaison.
+
+## Repères de lecture
+
+| Terme | Sens dans cette étude |
+|---|---|
+| Faille de l’Invocateur | Carte où deux équipes de cinq s’affrontent sur trois voies et dans la jungle. |
+| File de jeu | Je distingue le mode accéléré *Swiftplay* et trois files classiques, *Normal Draft*, *Ranked Solo/Duo* et *Ranked Flex*. Les deux dernières sont classées. |
+| Support | C’est mon rôle dans `r round(mean(pvp$role == "UTILITY")*100, 1)` % des parties PvP. Je protège mes alliés et je surveille la carte à l’aide de balises. |
+| KDA et CS | Pour le KDA, je divise mes éliminations et mes aides cumulées par mon nombre de morts, ou par 1 si je ne suis pas morte. Le CS compte les sbires et les monstres tués. |
+| Vision | Le score de vision tient compte entre autres des balises posées et détruites. Une balise révèle les alentours. |
+| Rapport de cotes (OR) | Si ma probabilité de victoire vaut *p*, ma cote vaut *p* / (1 − *p*). Un rapport de 1 indique des cotes égales. |
+| Incertitude | Les intervalles de confiance (IC) sont à 95 %. Les intervalles de Wilson et les tests simples traitent chaque partie séparément. Pour les régressions, je regroupe les erreurs-types par session (CR1). |
+
+# Quelles parties ai-je retenues ?
+
+Je garde les files 400, 420, 440 et 480. J’écarte les parties de moins de cinq minutes ou signalées comme abandonnées très tôt, ainsi que les parties contre l’ordinateur et celles du mode ARAM. Je compare ensuite les files selon la phase.
+
+```{r fig00_audit_confounders, fig.width=10.8, fig.height=4.8}
+audit_tbl <- df_all %>%
+  group_by(
+    Mode = mode_clean,
+    Remake = ifelse(is_remake, "Oui", "Non"),
+    Inclus = ifelse(is_pvp_sr, "Inclus (PvP SR)", "Exclu")
+  ) %>%
+  summarise(
+    Parties = n(),
+    Winrate = mean(win) * 100,
+    Duree_Med = round(median(duree_min), 1),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(Inclus == "Inclus (PvP SR)"), desc(Parties))
+
+p_aud1 <- audit_tbl %>%
+  mutate(Cat = paste0(dplyr::recode(Mode, "Classic (Draft/Ranked)" = "Draft et classées",
+                                    "Co-op vs. AI" = "Contre l’IA"),
+                      ifelse(Remake == "Oui", " (annulée)", ""))) %>%
+  mutate(Cat = fct_reorder(Cat, Parties)) %>%
+  ggplot(aes(x = Parties, y = Cat, fill = Inclus)) +
+  geom_col(width = 0.65, alpha = 0.88) +
+  geom_text(aes(label = fr("%d (%.0f %%)", Parties, Winrate)),
+            hjust = -0.08, size = 3.2, fontface = "bold", color = "#0F172A") +
+  scale_fill_manual(values = c("Inclus (PvP SR)" = "#2563EB", "Exclu" = "#94A3B8")) +
+  scale_x_continuous(limits = c(0, 560)) +
+  labs(
+    title    = "Audit des 783 parties brutes",
+    subtitle = fr("%d retenues · %d exclues (%d IA, %d annulées, %d ARAM)",
+                       n_pvp, n_all - n_pvp, n_bots, n_remakes, n_aram),
+    x        = "Nombre de parties",
+    y        = NULL,
+    fill     = NULL
+  ) +
+  theme_lol(base_size = 10.2)
+
+p_aud2 <- pvp %>%
+  count(phase, queue_f) %>%
+  group_by(phase) %>%
+  mutate(pct = n / sum(n)) %>%
+  ggplot(aes(x = phase, y = pct, fill = queue_f)) +
+  geom_col(width = 0.62, alpha = 0.9) +
+  geom_text(aes(label = ifelse(pct >= 0.08, paste0(round(pct * 100), "%"), "")),
+            position = position_stack(vjust = 0.5), size = 3.1, fontface = "bold", color = "black") +
+  scale_y_continuous(labels = percent_format(accuracy = 1)) +
+  scale_fill_manual(values = c(
+    "Normal Draft"    = "#0EA5E9",
+    "Swiftplay"       = "#8B5CF6",
+    "Ranked Flex"     = "#F59E0B",
+    "Ranked Solo/Duo" = "#10B981"
+  )) +
+  labs(
+    title    = "Répartition des files par phase",
+    subtitle = "Le Swiftplay devient rare en fin de période",
+    x        = NULL,
+    y        = "Part des parties PvP",
+    fill     = "File exacte"
+  ) +
+  guides(fill = guide_legend(nrow = 2)) +
+  theme_lol(base_size = 10.2)
+
+p_aud1 + p_aud2 + plot_layout(widths = c(1.15, 1))
+```
+
+**À gauche**, les pourcentages indiquent la part de victoires. En phase 1, j’ai gagné 130 des 280 parties retenues (46,4 %). Si j’incluais les 28 parties contre l’IA de cette phase, le taux passerait à 51,0 %.
+
+**À droite**, le Swiftplay représente 61 % de mes parties en phase 1. En phase 4, j’ai joué 157 parties sur 159 en Draft ou en classées. Selon la question, je fixe la file ou je l’intègre au modèle. Pour la classification, je distingue les parties classiques du Swiftplay.
+
+---
+
+# Axe 1. Mon parcours en quatre phases
+
+## Combien de parties ai-je jouées chaque mois ?
+
+Je démarre une nouvelle phase quand **plus de 30 jours** séparent deux débuts de partie parmi les 783 parties recueillies. Pour les sessions, je me limite aux 723 parties PvP retenues. Une nouvelle session commence quand plus de trois heures séparent deux débuts de partie successifs.
+
+Je reprends les phases et sessions calculées avant l’anonymisation. Les données publiques conservent le mois et l’ordre des parties. Je n’utilise aucune date reconstituée pour calculer des durées.
+
+```{r fig01_timeline_phases, fig.width=10.6, fig.height=4.7}
+par_mois <- pvp %>% count(mois, phase)
+etiquettes <- c("janv.", "févr.", "mars", "avr.", "mai", "juin",
+                "juil.", "août", "sept.", "oct.", "nov.", "déc.")
+ggplot(par_mois, aes(mois, n, fill = phase)) +
+  geom_col(width = 0.78) +
+  geom_text(aes(label = n), position = position_stack(vjust = 1),
+            vjust = -0.5, size = 3.2, fontface = "bold", colour = "#1E293B") +
+  scale_fill_manual(values = PAL_PHASE) +
+  scale_x_discrete(labels = function(m) etiquettes[as.integer(substr(m, 6, 7))]) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  facet_grid(~ substr(mois, 1, 4), scales = "free_x", space = "free_x") +
+  labs(title = "Nombre de parties PvP par mois",
+       subtitle = fr("%d parties réparties en %d sessions · Trois pauses de plus de 30 jours", n_pvp, n_sess),
+       x = NULL, y = "Parties", fill = NULL) +
+  theme_lol() +
+  theme(panel.grid.major.x = element_blank(), axis.text.x = element_text(size = 9))
+```
+
+<div class="guide-box">
+Chaque barre compte les parties d’un mois. Sa couleur indique la phase. Une pause de plus de 30 jours peut s’étendre sur deux mois sans laisser de mois entièrement vide.
+</div>
+
+```{r table-phases-and-cold}
+phase_summary <- pvp %>%
+  group_by(Phase = phase) %>%
+  summarise(
+    N = n(),
+    Periode = paste(min(mois), max(mois), sep = " à "),
+    Winrate = round(mean(win) * 100, 1),
+    IC95 = fr("[%.1f à %.1f]", wilson_ci(sum(win), n())$low * 100, wilson_ci(sum(win), n())$high * 100),
+    Draft_pct = paste0(round(mean(queue_type == "Normal Draft") * 100, 0), " %"),
+    Flex_n = sum(queue_type == "Ranked Flex"),
+    KDA_med = round(median(kda), 2),
+    Vis_med = round(median(vision_min), 2),
+    Dmg_med = round(median(degats_min), 0),
+    .groups = "drop"
+  )
+
+kable(phase_summary,
+      col.names = c("Phase", "N", "Période", "Victoires (%)", "IC 95 % (Wilson)", "% Draft", "N Flex", "KDA méd.", "Vision/min méd.", "Dégâts/min méd."),
+      caption = "Synthèse descriptive des 4 phases de jeu PvP.")
+
+# Sensibilité des reprises à froid selon la fenêtre choisie
+pvp_ret <- pvp %>% filter(phase != "Phase 1")
+cold_sens <- bind_rows(lapply(c(5, 10, 15, 20), function(w) {
+  g <- ifelse(pvp_ret$game_in_phase <= w, "Reprise", "Ensuite")
+  ft <- fisher.test(table(g, pvp_ret$win))
+  tibble(
+    Fenetre = paste0(w, " premières parties / reprise"),
+    N_Reprise = sum(g == "Reprise"),
+    WR_Reprise = paste0(round(mean(pvp_ret$win[g == "Reprise"]) * 100, 1), " %"),
+    WR_Ensuite = paste0(round(mean(pvp_ret$win[g == "Ensuite"]) * 100, 1), " %"),
+    p_Fisher = round(ft$p.value, 3)
+  )
+}))
+kable(cold_sens, col.names = c("Fenêtre testée", "N (reprises)", "Victoires à la reprise", "Victoires ensuite", "Fisher p"),
+      caption = "Taux de victoire après les trois pauses de plus de 30 jours.")
+```
+
+<div class="limit-box">
+**Après une pause**, j’ai gagné 7 des 15 premières parties si je retiens cinq parties par reprise (46,7 %), et 21 sur 30 si j’en retiens dix (70,0 %). Avec trois reprises seulement et des résultats aussi sensibles au nombre de parties retenues, je ne peux pas conclure à une baisse de niveau.
+</div>
+
+## Quelles mesures varient entre les phases ?
+
+Je compare les distributions avec le test de Kruskal-Wallis, puis les phases deux à deux avec le test de Dunn. Pour chaque indicateur, j’applique la correction de Holm aux comparaisons entre phases.
+
+```{r fig02_violin_phases, fig.width=10.6, fig.height=6.4}
+df_viol <- pvp %>%
+  select(
+    phase,
+    `Score de vision / min`         = vision_min,
+    `KDA (plafonné à 15)`           = kda,
+    `Dégâts / min`                  = degats_min,
+    `Niveau moyen des neuf autres comptes` = avg_peers_acct_lvl
+  ) %>%
+  mutate(`KDA (plafonné à 15)` = pmin(`KDA (plafonné à 15)`, 15)) %>%
+  pivot_longer(-phase, names_to = "Metrique", values_to = "Valeur")
+
+med_viol <- df_viol %>%
+  group_by(Metrique, phase) %>%
+  summarise(med = median(Valeur, na.rm = TRUE), ymax = max(Valeur, na.rm = TRUE), .groups = "drop") %>%
+  mutate(lbl = ifelse(med >= 10, fr("%.0f", med), fr("%.2f", med)))
+
+ggplot(df_viol, aes(x = phase, y = Valeur, fill = phase)) +
+  geom_violin(alpha = 0.45, color = NA, trim = TRUE) +
+  geom_boxplot(width = 0.16, fill = "white", color = "#0F172A", outlier.shape = NA, linewidth = 0.65) +
+  geom_jitter(width = 0.09, alpha = 0.11, size = 0.85, color = "#0F172A") +
+  geom_label(data = med_viol, aes(x = phase, y = ymax * 1.07, label = paste0("méd. ", lbl)),
+             inherit.aes = FALSE, size = 2.8, fontface = "bold", fill = "white", alpha = 0.85, label.size = 0.2) +
+  facet_wrap(~Metrique, scales = "free_y", ncol = 2) +
+  scale_fill_manual(values = PAL_PHASE) +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0.02, 0.15))) +
+  labs(
+    title    = "Mes statistiques et le niveau des autres comptes par phase",
+    subtitle = fr("Chaque point représente une des %d parties PvP", n_pvp),
+    x        = NULL,
+    y        = "Valeur observée (échelle propre à chaque métrique)"
+  ) +
+  theme_lol() +
+  theme(legend.position = "none")
+```
+
+<div class="guide-box">
+Plus le tracé est large, plus les parties se concentrent autour de cette valeur. La boîte blanche contient la moitié centrale des observations. Le trait noir indique la médiane. Pour le graphique seulement, je plafonne le KDA à 15.
+</div>
+
+```{r tests-kw-dunn}
+kw_vars <- c(
+  "Vision / min"            = "vision_min",
+  "KDA"                     = "kda",
+  "Dégâts / min"            = "degats_min",
+  "CS / min"                = "cs_min",
+  "Niveau des autres comptes" = "avg_peers_acct_lvl"
+)
+
+kw_tbl <- bind_rows(lapply(names(kw_vars), function(lbl) {
+  v <- kw_vars[[lbl]]
+  tst <- kruskal.test(as.formula(paste(v, "~ phase")), data = pvp)
+  dunn_df <- dunn_test(pvp, as.formula(paste(v, "~ phase")), p.adjust.method = "holm")
+  p14 <- dunn_df %>% filter(group1 == "Phase 1", group2 == "Phase 4") %>% pull(p.adj)
+  meds <- pvp %>% group_by(phase) %>% summarise(m = round(median(.data[[v]], na.rm = TRUE), 2), .groups = "drop")
+  tibble(
+    Metrique    = lbl,
+    Med_P1      = meds$m[1],
+    Med_P2      = meds$m[2],
+    Med_P3      = meds$m[3],
+    Med_P4      = meds$m[4],
+    KW_H        = round(as.numeric(tst$statistic), 1),
+    p_KW        = fmt_p(tst$p.value),
+    p_Dunn_P1P4 = fmt_p(p14[1])
+  )
+}))
+
+tab_ph_win <- table(pvp$phase, pvp$win)
+chi_ph   <- chisq.test(tab_ph_win)
+trend_ph <- prop.trend.test(tab_ph_win[, "1"], rowSums(tab_ph_win))
+
+kable(kw_tbl,
+      col.names = c("Métrique", "Méd. P1", "Méd. P2", "Méd. P3", "Méd. P4", "Kruskal-Wallis H", "p (global)", "Dunn-Holm P1 contre P4"),
+      caption = "Tests de Kruskal-Wallis et comparaisons par paires de Dunn (correction de Holm) entre Phase 1 et Phase 4.")
+```
+
+Entre les phases 1 et 4, les cinq médianes augmentent. La médiane du score de vision passe de 0,65 à 1,72 point par minute et celle des dégâts de 203 à 356 par minute. Les différences de distribution sont nettes (Dunn-Holm, *p* < 0,001). Le taux de victoire varie moins nettement entre les phases (χ², *p* = `r round(chi_ph$p.value, 3)`). Ces comparaisons mélangent plusieurs rôles et files.
+
+## Quel est le niveau des neuf autres comptes ?
+
+Le niveau d’un compte reflète l’expérience accumulée dans le jeu. Il se distingue du rang en partie classée. Je compare les phases 4 et 1 avec quatre régressions linéaires. Je tiens d’abord compte du mode et du rôle, puis de la file précise et du rôle. J’ajoute ensuite le compte utilisé. Enfin, je me limite au Normal Draft.
+
+```{r fig03_lobby_sensitivity, fig.width=10.8, fig.height=5.0}
+# 4 spécifications de sensibilité pour l'écart Phase 4 contre Phase 1 sur avg_peers_acct_lvl
+m_s1 <- lm(avg_peers_acct_lvl ~ phase + mode_clean + role_grp, data = pvp)
+m_s2 <- lm(avg_peers_acct_lvl ~ phase + queue_f + role_grp, data = pvp)
+m_s3 <- lm(avg_peers_acct_lvl ~ phase + queue_f + role_grp + account, data = pvp)
+pvp_draft <- pvp %>% filter(queue_type == "Normal Draft")
+m_s4 <- lm(avg_peers_acct_lvl ~ phase + role_grp + account, data = pvp_draft)
+
+flex_eff <- cluster_tidy(m_s3, pvp$session_id) %>% filter(term == "queue_fRanked Flex")
+
+sens_df <- bind_rows(
+  cluster_tidy(m_s1, pvp$session_id)       %>% filter(term == "phasePhase 4") %>% mutate(Spec = "1. Mode simplifié + rôle\n(deux groupes)"),
+  cluster_tidy(m_s2, pvp$session_id)       %>% filter(term == "phasePhase 4") %>% mutate(Spec = "2. File exacte + rôle\n(quatre files)"),
+  cluster_tidy(m_s3, pvp$session_id)       %>% filter(term == "phasePhase 4") %>% mutate(Spec = "3. File exacte + rôle + compte"),
+  cluster_tidy(m_s4, pvp_draft$session_id) %>% filter(term == "phasePhase 4") %>% mutate(Spec = fr("4. Normal Draft seule (n=%d)\n+ rôle + compte", nrow(pvp_draft)))
+) %>%
+  mutate(
+    Spec = factor(Spec, levels = rev(Spec)),
+    Signif = ifelse(p.value < 0.05, "p < 0,05 (CR1)", "Non significatif")
+  )
+
+# Contrôle vision sur Support Normal Draft uniquement
+pvp_sd <- pvp %>% filter(role == "UTILITY", queue_type == "Normal Draft")
+
+# Panneau gauche : niveau moyen des pairs par numéro de partie (LOESS séparé par phase, sans pont sur les pauses)
+phase_cuts <- pvp %>% group_by(phase) %>% summarise(start = min(game_num), mid = mean(game_num), .groups = "drop")
+
+p_lob_l <- ggplot(pvp, aes(x = game_num, y = avg_peers_acct_lvl, color = phase)) +
+  geom_vline(data = phase_cuts %>% filter(start > 1), aes(xintercept = start),
+             linetype = "dashed", color = "#CBD5E1", linewidth = 0.6) +
+  geom_point(alpha = 0.25, size = 1.4) +
+  geom_smooth(method = "loess", span = 0.75, se = TRUE, linewidth = 1.15, alpha = 0.18) +
+  annotate("text", x = phase_cuts$mid, y = c(595, 595, 610, 580),
+           label = c("Phase 1", "Phase 2", "P3", "Phase 4"),
+           size = 3.1, fontface = "bold", color = "#334155") +
+  scale_color_manual(values = PAL_PHASE) +
+  coord_cartesian(ylim = c(0, 620)) +
+  labs(
+    title    = "Niveau moyen des neuf autres comptes",
+    subtitle = "Lissage LOESS séparé par phase (sans interpoler à travers les pauses)",
+    x        = "Numéro chronologique de la partie PvP",
+    y        = "Niveau moyen des autres comptes",
+    color    = NULL
+  ) +
+  theme_lol(base_size = 10.2) +
+  theme(legend.position = "none")
+
+# Comparaison des quatre modèles
+p_lob_r <- ggplot(sens_df, aes(x = estimate, y = Spec, color = Signif)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#64748B") +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.22, linewidth = 0.9) +
+  geom_point(size = 3.4) +
+  geom_text(aes(label = fr("%+.1f niv. (p = %s)", estimate, fmt_p(p.value))),
+            vjust = -1.05, size = 3.0, fontface = "bold", show.legend = FALSE) +
+  scale_color_manual(values = c("p < 0,05 (CR1)" = "#2563EB", "Non significatif" = "#64748B")) +
+  scale_x_continuous(limits = c(-40, 155)) +
+  labs(
+    title    = "Écart entre les phases 4 et 1",
+    subtitle = fr("Flex et Draft à phase, rôle et compte égaux · %+.0f niveaux", flex_eff$estimate),
+    x        = "Écart estimé de niveau des pairs (IC 95 % CR1 session)",
+    y        = NULL,
+    color    = NULL
+  ) +
+  theme_lol(base_size = 10.2)
+
+p_lob_l + p_lob_r + plot_layout(widths = c(1.05, 1.15))
+```
+
+<div class="guide-box">
+À gauche, je trace une courbe lissée par phase, dans l’ordre des parties. À droite, chaque ligne donne l’écart estimé entre les phases 4 et 1. Si l’intervalle traverse zéro, les résultats restent compatibles avec un écart nul.
+</div>
+
+J’ai joué 26 parties en Ranked Flex en phase 4 et aucune en phase 1. À phase, rôle et compte comparables, le niveau moyen des autres comptes est supérieur de 274 niveaux en Flex par rapport au Draft. L’écart entre les phases 4 et 1 passe de +90,3 niveaux avec le mode à +49,0 avec la file exacte, puis à +39,3 avec le compte. En Normal Draft seul, l’écart de +20,8 reste incertain.
+
+## Que reste-t-il de l’écart de vision après la mise à jour 26.1 ?
+
+Depuis la [mise à jour 26.1](https://www.leagueoflegends.com/fr-fr/news/game-updates/patch-26-1-notes/), certaines balises révèlent une zone plus large et rapportent davantage de points de vision. J’utilise l’indicateur public `apres_maj`, qui vaut vrai à partir du **8 janvier 2026** inclus. La version effective de chaque partie est inconnue.
+
+```{r patch-26-1}
+pvp_sd <- pvp_sd %>%
+  mutate(posees_30 = 30 * wards_placed_min, detruites_30 = 30 * wards_killed_min)
+stopifnot(nrow(pvp_sd) == 338, !anyNA(pvp_sd$apres_maj))
+p4_gap <- function(y, rhs) {
+  m <- lm(as.formula(paste(y, "~", rhs)), data = pvp_sd)
+  cluster_tidy(m, pvp_sd$session_id) %>% filter(term == "phasePhase 4")
+}
+maj <- bind_rows(
+  p4_gap("vision_min", "phase + account") %>% mutate(Mesure = "Score de vision / min", Modele = "compte"),
+  p4_gap("vision_min", "phase + account + ns(duree_min, 3)") %>% mutate(Mesure = "Score de vision / min", Modele = "compte et durée"),
+  p4_gap("vision_min", "phase + account + apres_maj") %>% mutate(Mesure = "Score de vision / min", Modele = "compte et mise à jour"),
+  p4_gap("posees_30", "phase + account") %>% mutate(Mesure = "Balises posées / 30 min", Modele = "compte"),
+  p4_gap("posees_30", "phase + account + apres_maj") %>% mutate(Mesure = "Balises posées / 30 min", Modele = "compte et mise à jour"),
+  p4_gap("detruites_30", "phase + account") %>% mutate(Mesure = "Balises détruites / 30 min", Modele = "compte"),
+  p4_gap("detruites_30", "phase + account + apres_maj") %>% mutate(Mesure = "Balises détruites / 30 min", Modele = "compte et mise à jour")
+)
+kable(maj %>% transmute(Mesure, Modele, Ecart = fr("%+.2f", estimate),
+                        IC = fr("[%.2f à %.2f]", conf.low, conf.high), p = fmt_p(p.value)),
+      col.names = c("Mesure", "Ajustée sur", "Phase 4 − phase 1", "IC 95 % (CR1)", "p"),
+      caption = fr("Support Normal Draft, n = %d parties, %d sessions.", nrow(pvp_sd), n_distinct(pvp_sd$session_id)))
+```
+
+Seule la phase 2 comprend des parties des deux côtés de la mise à jour, `r sum(pvp_sd$phase == 'Phase 2' & !pvp_sd$apres_maj)` avant et `r sum(pvp_sd$phase == 'Phase 2' & pvp_sd$apres_maj)` après. Le modèle suppose un décalage constant à partir de cette date. Tout autre changement simultané, y compris dans mes habitudes, se confond avec la mise à jour. Je ne peux donc pas lui attribuer la différence entre +0,52 et +0,17.
+
+Je suis passée de **17,4 à 20,8 balises posées pour 30 minutes**. Je ramène le nombre de poses à 30 minutes dans chaque partie avant de calculer la moyenne. À compte égal, l’écart est de +3,13 (IC de 1,61 à 4,64). Avec la mise à jour, il atteint +4,42 (IC de 1,42 à 7,42). La recharge des balises a aussi changé. Leur fréquence de pose ne suffit pas à juger la qualité de mes placements.
+
+## Expérience du champion ou parties jouées ?
+
+J’ai joué cinq champions au moins 30 fois chacun en Support, soit 547 parties. Je compte les parties jouées avec chaque champion dans ce rôle. Je compare le score de vision pour chaque doublement de ce nombre. Le premier modèle tient compte du champion, du compte, de la phase, de la file et de la durée. Le second ajoute la position de la partie parmi toutes mes parties PvP de la phase.
+
+```{r fig04_champion_vs_general, fig.width=10.8, fig.height=4.8}
+top5_supp <- pvp %>%
+  filter(role == "UTILITY") %>%
+  count(champion) %>%
+  filter(n >= 30) %>%
+  pull(champion)
+
+supp_ch <- pvp %>%
+  filter(role == "UTILITY", champion %in% top5_supp) %>%
+  arrange(match_id) %>%
+  group_by(champion) %>%
+  mutate(
+    champ_exp = row_number(),
+    log2_exp  = log2(champ_exp),
+    exp_bin   = cut(champ_exp, breaks = c(0, 10, 30, 60, Inf),
+                    labels = c("1–10\nparties", "11–30\nparties", "31–60\nparties", "61+\nparties"))
+  ) %>%
+  ungroup() %>%
+  mutate(game_in_phase_100 = game_in_phase / 100)
+
+m_ch_raw  <- lm(vision_min ~ log2_exp + champion + account + phase + queue_f + ns(duree_min, 3), data = supp_ch)
+m_ch_ctrl <- lm(vision_min ~ log2_exp + game_in_phase_100 + champion + account + phase + queue_f + ns(duree_min, 3), data = supp_ch)
+
+c_raw  <- cluster_tidy(m_ch_raw,  supp_ch$session_id) %>% filter(term == "log2_exp")
+c_ctrl <- cluster_tidy(m_ch_ctrl, supp_ch$session_id) %>% filter(term %in% c("log2_exp", "game_in_phase_100"))
+m_ch_date <- update(m_ch_ctrl, . ~ . + apres_maj)
+c_date <- cluster_tidy(m_ch_date, supp_ch$session_id) %>% filter(term == "log2_exp")
+p_ch1 <- supp_ch %>%
+  group_by(exp_bin) %>%
+  summarise(
+    n = n(),
+    vis_mean = mean(vision_min),
+    se = sd(vision_min) / sqrt(n()),
+    wr = mean(win) * 100,
+    .groups = "drop"
+  ) %>%
+  ggplot(aes(x = exp_bin, y = vis_mean, group = 1)) +
+  geom_col(fill = "#3B82F6", alpha = 0.78, width = 0.56) +
+  geom_errorbar(aes(ymin = vis_mean - 1.96 * se, ymax = vis_mean + 1.96 * se), width = 0.16, linewidth = 0.75, color = "#0F172A") +
+  geom_text(aes(y = vis_mean + 1.96 * se + 0.06, label = fr("%.2f\n(n=%d)", vis_mean, n)),
+            vjust = 0, size = 3.0, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 1.90)) +
+  labs(
+    title    = "Vision/min brute selon l'expérience sur le champion",
+    subtitle = fr("Cinq champions joués au moins 30 fois en Support (%d parties)", nrow(supp_ch)),
+    x        = "Rang d'apparition du champion",
+    y        = "Vision moyenne par minute (IC à 95 %)"
+  ) +
+  theme_lol(base_size = 10.2)
+
+coef_ch_plot <- bind_rows(
+  c_raw %>% mutate(Label = "Exp. champion (×2 parties)\nSANS le rang dans la phase"),
+  c_ctrl %>% filter(term == "log2_exp") %>% mutate(Label = "Exp. champion (×2 parties)\nAVEC le rang dans la phase"),
+  c_ctrl %>% filter(term == "game_in_phase_100") %>% mutate(Label = "Parties jouées\n(+100 dans la phase)")
+) %>%
+  mutate(
+    Label = factor(Label, levels = rev(Label)),
+    Signif = ifelse(p.value < 0.05, "p < 0,05 (CR1)", "Non significatif")
+  )
+
+p_ch2 <- ggplot(coef_ch_plot, aes(x = estimate, y = Label, color = Signif)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#64748B") +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, linewidth = 0.9) +
+  geom_point(size = 3.5) +
+  geom_text(aes(label = fr("%+.3f (p = %s)", estimate, fmt_p(p.value))),
+            vjust = -1.05, size = 3.0, fontface = "bold", show.legend = FALSE) +
+  scale_color_manual(values = c("p < 0,05 (CR1)" = "#16A34A", "Non significatif" = "#64748B")) +
+  scale_x_continuous(limits = c(-0.08, 0.50)) +
+  labs(
+    title    = "Expérience du champion et parties jouées",
+    subtitle = "Ajustement sur le champion, le compte, la phase, la file et la durée",
+    x        = "Écart de vision par minute (IC à 95 %)",
+    y        = NULL,
+    color    = NULL
+  ) +
+  theme_lol(base_size = 10.2)
+
+p_ch1 + p_ch2 + plot_layout(widths = c(1.0, 1.2))
+```
+
+<div class="guide-box">
+À gauche, je compare les moyennes observées. À droite, les deux premières estimations portent sur un doublement du nombre de parties avec le champion. La troisième porte sur 100 parties de plus dans la phase, tous champions confondus.
+</div>
+
+L’écart estimé par doublement passe de +0,110 à +0,008 point de vision par minute quand je tiens compte de ma position dans la phase. Avec l’indicateur de mise à jour en plus, il vaut `r fr("%+.3f", c_date$estimate)`. Ces deux formes d’expérience s’accumulent en même temps. Mes données distinguent mal leurs contributions.
+
+---
+
+# Axe 2. Est-ce que je gagne moins souvent après deux défaites ?
+
+Je commence à la troisième partie d’une session, la première où je peux déjà avoir perdu deux fois de suite. Ma régression logistique tient compte de la position dans la session, de la file, de la phase, du rôle et du compte.
+
+En complément, je compare les taux de victoire après un ou deux résultats consécutifs sur tout l’historique. Ces suites se chevauchent et peuvent traverser les limites des sessions. Je compare aussi le nombre de séries observées au nombre attendu si les résultats étaient indépendants.
+
+```{r axe2-compute}
+m1 <- pvp %>% filter(!is.na(prev_win)) %>%
+  mutate(
+    Prev = factor(ifelse(prev_win == 1, "Après Victoire", "Après Défaite"), levels = c("Après Défaite", "Après Victoire")),
+    Curr = factor(ifelse(win == 1, "W", "L"), levels = c("L", "W"))
+  )
+tab_m1 <- table(m1$Prev, m1$Curr)
+chi_m1 <- chisq.test(tab_m1)
+
+m2 <- pvp %>% filter(!is.na(prev_win), !is.na(prev_win_2)) %>%
+  mutate(
+    Etat2 = factor(
+      case_when(
+        prev_win_2 == 0 & prev_win == 0 ~ "2 défaites",
+        prev_win_2 == 0 & prev_win == 1 ~ "Défaite puis\nvictoire",
+        prev_win_2 == 1 & prev_win == 0 ~ "Victoire puis\ndéfaite",
+        TRUE                            ~ "2 victoires"
+      ),
+      levels = c("2 défaites", "Défaite puis\nvictoire", "Victoire puis\ndéfaite", "2 victoires")
+    )
+  )
+tab_m2 <- table(m2$Etat2, ifelse(m2$win == 1, "W", "L"))
+chi_m2 <- chisq.test(tab_m2)
+
+# Test des séries de Wald-Wolfowitz
+w_seq <- pvp$win; n1 <- sum(w_seq == 1); n0 <- sum(w_seq == 0); nt <- length(w_seq)
+runs_obs <- 1 + sum(diff(w_seq) != 0)
+runs_exp <- 1 + (2 * n1 * n0) / nt
+runs_sd  <- sqrt((2 * n1 * n0 * (2 * n1 * n0 - nt)) / (nt^2 * (nt - 1)))
+runs_z   <- (runs_obs - runs_exp) / runs_sd
+runs_p   <- 2 * (1 - pnorm(abs(runs_z)))
+acf1     <- as.numeric(acf(w_seq, lag.max = 1, plot = FALSE)$acf[2])
+
+pvp <- pvp %>%
+  mutate(
+    tilt_g = factor(ifelse(prev_loss_streak >= 2, "≥ 2 défaites", "< 2 défaites")),
+    tilt_s = factor(ifelse(sess_loss_streak >= 2, "≥ 2 défaites (session)", "< 2 défaites (session)"))
+  )
+fish_s <- fisher.test(table(pvp$tilt_s, pvp$win))
+
+# Modèle logistique CR1 (global + restreint aux parties de rang >= 3 en session)
+mod_tilt_all <- glm(win ~ I(sess_loss_streak >= 2) + I(sess_loss_streak == 1) + game_in_session + queue_f + phase + role_grp + account,
+                    data = pvp, family = binomial())
+or_tilt_all <- cluster_tidy(mod_tilt_all, pvp$session_id, exponentiate = TRUE) %>%
+  filter(term == "I(sess_loss_streak >= 2)TRUE")
+
+pvp_g3 <- pvp %>% filter(game_in_session >= 3)
+mod_tilt_g3 <- glm(win ~ I(sess_loss_streak >= 2) + game_in_session + queue_f + phase + role_grp + account,
+                   data = pvp_g3, family = binomial())
+or_tilt_g3 <- cluster_tidy(mod_tilt_g3, pvp_g3$session_id, exponentiate = TRUE) %>%
+  filter(term == "I(sess_loss_streak >= 2)TRUE")
+
+# Score de vision après une série de défaites
+lm_tilt_vis <- lm(vision_min ~ I(sess_loss_streak >= 2) + queue_f + phase + role_grp + account, data = pvp)
+vis_tilt_cr1 <- cluster_tidy(lm_tilt_vis, pvp$session_id) %>% filter(term == "I(sess_loss_streak >= 2)TRUE")
+```
+
+```{r fig05_tilt_markov, fig.width=10.8, fig.height=5.0}
+wr_global <- mean(pvp$win) * 100
+
+df_m2_plot <- m2 %>%
+  group_by(Etat2) %>%
+  summarise(n = n(), wr = mean(win) * 100,
+            low = wilson_ci(sum(win), n())$low * 100,
+            high = wilson_ci(sum(win), n())$high * 100, .groups = "drop")
+
+p_m2 <- ggplot(df_m2_plot, aes(x = Etat2, y = wr, fill = Etat2 == "2 défaites")) +
+  geom_col(width = 0.56, alpha = 0.85) +
+  geom_hline(yintercept = wr_global, linetype = "dashed", color = "#475569", linewidth = 0.7) +
+  annotate("text", x = 0.55, y = wr_global + 2.5, label = fr("Moyenne globale (%.1f %%)", wr_global),
+           hjust = 0, size = 2.8, fontface = "italic", color = "#475569") +
+  geom_errorbar(aes(ymin = low, ymax = high), width = 0.16, linewidth = 0.7, color = "#0F172A") +
+  geom_text(aes(y = high + 2.5, label = fr("%.1f %%\n(n=%d)", wr, n)), vjust = 0, size = 3.0, fontface = "bold") +
+  scale_fill_manual(values = c("FALSE" = "#3B82F6", "TRUE" = "#F59E0B")) +
+  scale_y_continuous(limits = c(0, 82)) +
+  labs(
+    title    = "Après deux parties, toutes sessions confondues",
+    subtitle = fr("Pas de différence nette entre les quatre suites (χ², p = %.3f)", chi_m2$p.value),
+    x        = "Séquence des 2 parties précédentes",
+    y        = "Taux de victoire suivant (%, IC à 95 %)"
+  ) +
+  theme_lol(base_size = 10.2) +
+  theme(legend.position = "none")
+
+df_sess_plot <- pvp %>%
+  mutate(bucket = factor(
+    case_when(
+      sess_loss_streak == 0 ~ "0 défaite\n(début ou victoire)",
+      sess_loss_streak == 1 ~ "1 défaite\nen session",
+      TRUE                  ~ "≥ 2 défaites\nen session"
+    ),
+    levels = c("0 défaite\n(début ou victoire)", "1 défaite\nen session", "≥ 2 défaites\nen session")
+  )) %>%
+  group_by(bucket) %>%
+  summarise(n = n(), wr = mean(win) * 100,
+            low = wilson_ci(sum(win), n())$low * 100,
+            high = wilson_ci(sum(win), n())$high * 100, .groups = "drop")
+
+p_sess <- ggplot(df_sess_plot, aes(x = bucket, y = wr, fill = bucket == "≥ 2 défaites\nen session")) +
+  geom_hline(yintercept = wr_global, linetype = "dashed", color = "#475569", linewidth = 0.7) +
+  geom_col(width = 0.52, alpha = 0.85) +
+  geom_errorbar(aes(ymin = low, ymax = high), width = 0.16, linewidth = 0.7, color = "#0F172A") +
+  geom_text(aes(y = high + 2.5, label = fr("%.1f %%\n(n=%d)", wr, n)), vjust = 0, size = 3.0, fontface = "bold") +
+  scale_fill_manual(values = c("FALSE" = "#0EA5E9", "TRUE" = "#F59E0B")) +
+  scale_y_continuous(limits = c(0, 82)) +
+  labs(
+    title    = "Après une série dans la même session",
+    subtitle = fr("Dès la 3e partie (n = %d) · OR ajusté = %.2f [%.2f à %.2f]",
+                       nrow(pvp_g3), or_tilt_g3$estimate, or_tilt_g3$conf.low, or_tilt_g3$conf.high),
+    x        = "Historique dans la session en cours",
+    y        = NULL
+  ) +
+  theme_lol(base_size = 10.2) +
+  theme(legend.position = "none")
+
+p_m2 + p_sess
+```
+
+<div class="guide-box">
+Les barres montrent les taux bruts, les traits noirs les intervalles de Wilson et les pointillés la moyenne générale. À droite, les barres incluent aussi les débuts de session. Seule l’estimation ajustée en sous-titre commence à la troisième partie.
+</div>
+
+```{r table-tilt-summary}
+tilt_tbl <- tibble(
+  Test = c(
+    "Après une victoire ou une défaite",
+    "Après chacune des quatre suites de deux résultats",
+    fr("Fisher, au moins deux défaites en session (n = %d)", sum(pvp$sess_loss_streak >= 2)),
+    "Test des séries de Wald-Wolfowitz",
+    "Logit CR1 (toutes parties, ajusté file/phase/rôle/compte)",
+    fr("Logit CR1 restreint aux parties de rang ≥ 3 (n = %d)", nrow(pvp_g3))
+  ),
+  Resultat = c(
+    fr("%.1f %% contre %.1f %%", prop.table(tab_m1, 1)["Après Victoire", "W"]*100, prop.table(tab_m1, 1)["Après Défaite", "W"]*100),
+    fr("Deux défaites %.1f %% · Deux victoires %.1f %%", prop.table(tab_m2, 1)[1, "W"]*100, prop.table(tab_m2, 1)[4, "W"]*100),
+    fr("%.1f %% contre %.1f %%", mean(pvp$win[pvp$sess_loss_streak >= 2])*100, mean(pvp$win[pvp$sess_loss_streak < 2])*100),
+    fr("%d séries obs. contre %.1f att. (Z = %.2f, r1 = %+.3f)", runs_obs, runs_exp, runs_z, acf1),
+    fr("OR = %.2f [%.2f à %.2f]", or_tilt_all$estimate, or_tilt_all$conf.low, or_tilt_all$conf.high),
+    fr("OR = %.2f [%.2f à %.2f]", or_tilt_g3$estimate, or_tilt_g3$conf.low, or_tilt_g3$conf.high)
+  ),
+  p_valeur = fmt_p(c(chi_m1$p.value, chi_m2$p.value, fish_s$p.value, runs_p, or_tilt_all$p.value, or_tilt_g3$p.value))
+)
+kable(tilt_tbl, col.names = c("Méthode", "Estimation", "p-valeur"),
+      caption = "Synthèse des tests d'association entre séries de défaites et issue de la partie suivante.")
+```
+
+Je vérifie aussi si le choix du seuil de trois heures change la conclusion. Je recalcule les sessions et les deux résultats précédents à chaque seuil. Dans les données publiques, un intervalle absent indique la première partie ou un écart de plus de douze heures.
+
+```{r sensibilite-sessions}
+sens_sessions <- bind_rows(lapply(2:4, function(h) {
+  d <- pvp %>%
+    mutate(session = cumsum(is.na(gap_hours_pvp) | gap_hours_pvp > h)) %>%
+    group_by(session) %>%
+    mutate(position = row_number(), serie = lag(win) == 0 & lag(win, 2) == 0) %>%
+    ungroup() %>% filter(position >= 3)
+  m <- glm(win ~ serie + position + queue_f + phase + role_grp + account,
+           data = d, family = binomial())
+  cluster_tidy(m, d$session, exponentiate = TRUE) %>%
+    filter(term == "serieTRUE") %>%
+    transmute(Seuil = paste(h, "h"), Parties = nrow(d), OR = round(estimate, 2),
+              IC = fr("[%.2f à %.2f]", conf.low, conf.high))
+}))
+kable(sens_sessions, col.names = c("Seuil", "Parties", "Rapport de cotes", "IC à 95 %"))
+```
+
+Avec le seuil de trois heures, à partir de la troisième partie, j’ai gagné 34 parties sur 68 (50,0 %) après au moins deux défaites de suite, contre 113 sur 233 (48,5 %) dans les autres cas. Le rapport de cotes ajusté vaut `r round(or_tilt_g3$estimate, 2)`. L’écart de score de vision par minute, ajusté sur la file, la phase, le rôle et le compte, vaut `r fr("%+.3f", vis_tilt_cr1$estimate)`.
+
+<div class="limit-box">
+**Limite.** Aux trois seuils, l’intervalle du rapport de cotes reste compatible avec une baisse comme avec une hausse. Sur les 124 fois où ma série a atteint ou dépassé deux défaites, j’ai rejoué 68 fois dans la même session. Quand je me suis arrêtée, je ne peux pas savoir si j’aurais gagné ensuite.
+</div>
+
+---
+
+# Axe 3. Comment reconnaître mes victoires dans les bilans de fin de partie ?
+
+## L’or par minute selon le mode de jeu
+
+En Swiftplay, ma médiane est de 528,8 pièces d’or par minute, contre 278,7 pour le Draft et les parties classées réunis. Le Swiftplay représente 35 % de mes victoires et 41 % de mes défaites. Je compare les médianes de chaque groupe et celles de l’ensemble des parties.
+
+Les régressions logistiques répondent à une autre question. Elles estiment le rapport de cotes de victoire pour dix pièces d’or de plus par minute.
+
+```{r fig06_simpson_gold, fig.width=10.8, fig.height=4.7}
+m_g_brut  <- glm(win ~ I(gold_min / 10), data = pvp, family = binomial())
+m_g_clas  <- glm(win ~ I(gold_min / 10), data = pvp %>% filter(mode_clean == "Classic (Draft/Ranked)"), family = binomial())
+m_g_swift <- glm(win ~ I(gold_min / 10), data = pvp %>% filter(mode_clean == "Swiftplay"), family = binomial())
+
+or_g_b <- cluster_tidy(m_g_brut,  pvp$session_id, exponentiate = TRUE) %>% slice(2)
+or_g_c <- cluster_tidy(m_g_clas,  pvp$session_id[pvp$mode_clean == "Classic (Draft/Ranked)"], exponentiate = TRUE) %>% slice(2)
+or_g_s <- cluster_tidy(m_g_swift, pvp$session_id[pvp$mode_clean == "Swiftplay"], exponentiate = TRUE) %>% slice(2)
+
+gold_panels <- bind_rows(
+  pvp %>% mutate(Panneau = fr("1. Agrégé (N = %d)\nOR/+10 or = %.3f (p = %.2f)", nrow(pvp), or_g_b$estimate, or_g_b$p.value)),
+  pvp %>% filter(mode_clean == "Classic (Draft/Ranked)") %>%
+    mutate(Panneau = fr("2. Draft et classées (n = %d)\nOR/+10 or = %.3f (p = %s)", n(), or_g_c$estimate, fmt_p(or_g_c$p.value))),
+  pvp %>% filter(mode_clean == "Swiftplay") %>%
+    mutate(Panneau = fr("3. Swiftplay seul (n = %d)\nOR/+10 or = %.3f (p = %.3f)", n(), or_g_s$estimate, or_g_s$p.value))
+)
+
+gold_meds <- gold_panels %>%
+  group_by(Panneau, resultat) %>%
+  summarise(med = median(gold_min), .groups = "drop")
+
+ggplot(gold_panels, aes(x = resultat, y = gold_min, fill = resultat)) +
+  geom_boxplot(width = 0.48, alpha = 0.78, outlier.alpha = 0.18) +
+  geom_label(data = gold_meds, aes(x = resultat, y = med, label = fr("%.0f", med)),
+             inherit.aes = FALSE, fill = "white", size = 3.1, fontface = "bold", label.size = 0.25) +
+  facet_wrap(~Panneau, scales = "free_y", ncol = 3) +
+  scale_fill_manual(values = PAL_WIN) +
+  labs(
+    title    = "Or par minute dans mes victoires et mes défaites",
+    subtitle = "La différence entre les médianes change de signe quand je sépare les deux modes",
+    x        = NULL,
+    y        = "Or généré par minute"
+  ) +
+  theme_lol(base_size = 10.2) +
+  theme(legend.position = "none")
+```
+
+<div class="guide-box">
+Toutes parties confondues, la médiane de l’or par minute est légèrement plus basse en victoire (−6,45 pièces). Elle est plus élevée en victoire dans chaque groupe (+28,45 en Draft et en classées, +43,70 en Swiftplay). La moyenne globale est aussi plus élevée en victoire (+12,60).
+</div>
+
+## Quel lien entre vision et victoire ?
+
+Je compare neuf indicateurs sur les 723 parties, un à un, avec le test de Wilcoxon. Je corrige les valeurs de *p* pour tenir compte des comparaisons multiples avec les méthodes de Benjamini-Hochberg (BH) et de Holm. Je me limite ensuite à mes 604 parties en Support. J’estime le rapport de cotes pour une hausse d’un écart-type du score de vision par minute à file, phase, compte et durée comparables.
+
+```{r table-univar-bh}
+univar_vars <- c(
+  "KDA"                   = "kda",
+  "Morts / min"           = "deaths_min",
+  "CS / min"              = "cs_min",
+  "Balises posées / min"    = "wards_placed_min",
+  "Or / min (brut)"       = "gold_min",
+  "Vision / min"          = "vision_min",
+  "Balises détruites / min" = "wards_killed_min",
+  "Participation aux éliminations"    = "kill_participation",
+  "Dégâts / min"          = "degats_min"
+)
+
+univar_tbl <- bind_rows(lapply(names(univar_vars), function(lbl) {
+  v <- univar_vars[[lbl]]
+  wt <- wilcox.test(as.formula(paste(v, "~ win")), data = pvp)
+  tibble(
+    Metrique     = lbl,
+    Med_Victoire = round(median(pvp[[v]][pvp$win == 1], na.rm = TRUE), 3),
+    Med_Defaite  = round(median(pvp[[v]][pvp$win == 0], na.rm = TRUE), 3),
+    p_raw        = wt$p.value
+  )
+})) %>%
+  mutate(
+    p_BH   = fmt_p(p.adjust(p_raw, method = "BH")),
+    p_Holm = fmt_p(p.adjust(p_raw, method = "holm")),
+    p_Brut = fmt_p(p_raw)
+  ) %>%
+  select(Metrique, Med_Victoire, Med_Defaite, p_Brut, p_BH, p_Holm)
+
+kable(univar_tbl,
+      col.names = c("Métrique", "Méd. Victoires", "Méd. Défaites", "p brut", "p ajusté (BH)", "p ajusté (Holm)"),
+      caption = fr("Comparaison univariée Victoires contre Défaites avec correction des tests multiples (N = %d).", n_pvp))
+```
+
+```{r fig07_vision_support, fig.width=10.6, fig.height=4.8}
+supp <- pvp %>%
+  filter(role == "UTILITY") %>%
+  mutate(
+    vis_q = ntile(vision_min, 4),
+    z_vis = as.numeric(scale(vision_min)),
+    z_dur = as.numeric(scale(duree_min))
+  )
+
+supp_q <- supp %>%
+  group_by(vis_q) %>%
+  summarise(
+    n = n(),
+    lbl = fr("Q%d (n=%d)\n[%.2f – %.2f]", first(vis_q), n(), min(vision_min), max(vision_min)),
+    wr = mean(win) * 100,
+    low = wilson_ci(sum(win), n())$low * 100,
+    high = wilson_ci(sum(win), n())$high * 100,
+    .groups = "drop"
+  )
+
+m_supp_vis <- glm(win ~ z_vis + z_dur + queue_f + phase + account, data = supp, family = binomial())
+or_supp_vis <- cluster_tidy(m_supp_vis, supp$session_id, exponentiate = TRUE) %>% filter(term == "z_vis")
+
+p_vq <- ggplot(supp_q, aes(x = factor(lbl, levels = lbl), y = wr, fill = vis_q == 4)) +
+  geom_col(width = 0.56, alpha = 0.85) +
+  geom_hline(yintercept = mean(supp$win) * 100, linetype = "dashed", color = "#475569") +
+  annotate("text", x = 0.55, y = mean(supp$win) * 100 + 2.5,
+           label = fr("Moyenne Support (%.1f %%)", mean(supp$win) * 100),
+           hjust = 0, size = 2.8, fontface = "italic", color = "#475569") +
+  geom_errorbar(aes(ymin = low, ymax = high), width = 0.16, linewidth = 0.7, color = "#0F172A") +
+  geom_text(aes(y = high + 2.4, label = fr("%.1f %%", wr)), vjust = 0, size = 3.2, fontface = "bold") +
+  scale_fill_manual(values = c("FALSE" = "#64748B", "TRUE" = "#3B82F6")) +
+  scale_y_continuous(limits = c(0, 82)) +
+  labs(
+    title    = fr("Victoires selon la vision en Support (%d parties)", nrow(supp)),
+    subtitle = fr("Pour un écart-type de plus · OR ajusté = %.2f [%.2f à %.2f], p = %.2f",
+                       or_supp_vis$estimate, or_supp_vis$conf.low, or_supp_vis$conf.high, or_supp_vis$p.value),
+    x        = "Quartile de Vision / min",
+    y        = "Taux de victoire (%, IC à 95 %)"
+  ) +
+  theme_lol(base_size = 10.2) +
+  theme(legend.position = "none")
+
+wp_meds <- supp %>% group_by(resultat) %>% summarise(m = median(wards_placed_min), .groups = "drop")
+wt_wp <- wilcox.test(wards_placed_min ~ win, data = supp)
+
+p_wp <- ggplot(supp, aes(x = resultat, y = wards_placed_min, fill = resultat)) +
+  geom_boxplot(width = 0.45, alpha = 0.78, outlier.alpha = 0.22) +
+  geom_label(data = wp_meds, aes(x = resultat, y = m, label = fr("%.2f", m)),
+             inherit.aes = FALSE, fill = "white", size = 3.1, fontface = "bold", label.size = 0.25) +
+  scale_fill_manual(values = PAL_WIN) +
+  labs(
+    title    = "Balises posées / min (Support)",
+    subtitle = fr("Wilcoxon, p = %.4f · +%.1f balise pour 30 min",
+                       wt_wp$p.value, (wp_meds$m[2] - wp_meds$m[1]) * 30),
+    x        = NULL,
+    y        = "Balises posées / minute"
+  ) +
+  theme_lol(base_size = 10.2) +
+  theme(legend.position = "none")
+
+p_vq + p_wp + plot_layout(widths = c(1.3, 1))
+```
+
+Sur les 723 parties, je pose davantage de balises par minute en victoire (*p* corrigé par Holm de 0,018). En Support, l’écart entre les médianes équivaut à environ 1,3 balise pour 30 minutes. Dans le quart le plus élevé de mes scores de vision, j’ai gagné 58,3 % de mes parties. L’association ajustée reste incertaine.
+
+## Comment le modèle se comporte-t-il sur des parties ultérieures ?
+
+Le modèle A utilise la vision, la durée, le mode et le rôle. Le modèle B ajoute le logarithme de 1 + KDA, les dégâts, les sbires et monstres tués et l’or, ces trois derniers indicateurs étant mesurés par minute. Les deux utilisent le bilan final. Je ne peux donc pas prévoir le résultat en cours de partie avec ce modèle.
+
+Je procède à deux vérifications.
+
+1. Je répartis les 244 sessions en dix groupes. Chaque groupe sert une fois de test. Je conserve la phase dans les modèles. Cette validation peut utiliser des parties futures pour classer des parties passées.
+2. J’entraîne les modèles sans la phase sur les 564 parties des phases 1 à 3. Je les évalue sur les 159 parties suivantes, sans session commune. À chaque étape, je centre et réduis les variables numériques avec les moyennes et écarts-types de l’entraînement.
+
+```{r fig08_forest_roc, fig.width=10.8, fig.height=5.3}
+pvp_std <- pvp %>%
+  mutate(
+    log_kda = log1p(kda),
+    z_vis   = as.numeric(scale(vision_min)),
+    z_lkda  = as.numeric(scale(log_kda)),
+    z_dmg   = as.numeric(scale(degats_min)),
+    z_cs    = as.numeric(scale(cs_min)),
+    z_gold  = as.numeric(scale(gold_min)),
+    z_dur   = as.numeric(scale(duree_min))
+  )
+
+mod_b <- glm(win ~ z_vis + z_lkda + z_dmg + z_cs + z_gold + z_dur + mode_clean + role_grp + phase,
+             data = pvp_std, family = binomial())
+
+# Validation croisée par session, standardisation apprise sur les neuf autres groupes
+set.seed(42)
+sess_u <- unique(pvp$session_id)
+folds <- sample(rep(1:10, length.out = length(sess_u)))[match(pvp$session_id, sess_u)]
+cv_a <- numeric(nrow(pvp)); cv_b <- numeric(nrow(pvp))
+cont_cols <- c("vision_min", "log_kda", "degats_min", "cs_min", "gold_min", "duree_min")
+
+pvp_base <- pvp %>% mutate(log_kda = log1p(kda))
+for (k in 1:10) {
+  tr <- pvp_base[folds != k, ]; te <- pvp_base[folds == k, ]
+  for (cc in cont_cols) {
+    mu <- mean(tr[[cc]]); s <- sd(tr[[cc]])
+    tr[[cc]] <- (tr[[cc]] - mu) / s
+    te[[cc]] <- (te[[cc]] - mu) / s
+  }
+  ma <- glm(win ~ vision_min + duree_min + mode_clean + role_grp + phase, data = tr, family = binomial())
+  mb <- glm(win ~ vision_min + log_kda + degats_min + cs_min + gold_min + duree_min + mode_clean + role_grp + phase,
+            data = tr, family = binomial())
+  cv_a[folds == k] <- predict(ma, newdata = te, type = "response")
+  cv_b[folds == k] <- predict(mb, newdata = te, type = "response")
+}
+auc_cv_a <- calc_auc(pvp$win, cv_a); auc_cv_b <- calc_auc(pvp$win, cv_b)
+acc_cv_b <- mean((cv_b >= 0.5) == pvp$win) * 100
+
+or_b <- cluster_tidy(mod_b, pvp_std$session_id, exponentiate = TRUE) %>%
+  filter(term != "(Intercept)") %>%
+  mutate(
+    Label = dplyr::recode(
+      term,
+      "z_lkda"                           = "log(1 + KDA) (+1 ET)",
+      "phasePhase 3"                     = "Phase 3 contre Phase 1",
+      "phasePhase 4"                     = "Phase 4 contre Phase 1",
+      "mode_cleanClassic (Draft/Ranked)" = "Classique contre Swiftplay",
+      "role_grpOther"                    = "Autre rôle contre Support",
+      "role_grpBot (ADC)"                = "Voie du bas contre Support",
+      "z_gold"                           = "Or / min (+1 ET)",
+      "z_dur"                            = "Durée (+1 ET)",
+      "z_cs"                             = "CS / min (+1 ET)",
+      "z_dmg"                            = "Dégâts / min (+1 ET)",
+      "phasePhase 2"                     = "Phase 2 contre Phase 1",
+      "z_vis"                            = "Vision / min (+1 ET)"
+    ),
+    Direction = case_when(
+      p.value < 0.05 & estimate > 1 ~ "Significatif (OR > 1)",
+      p.value < 0.05 & estimate < 1 ~ "Significatif (OR < 1)",
+      TRUE                          ~ "Non significatif"
+    )
+  ) %>%
+  arrange(estimate) %>%
+  mutate(Label = factor(Label, levels = Label))
+
+p_forest <- ggplot(or_b, aes(x = estimate, y = Label, color = Direction)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "#475569") +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.22, linewidth = 0.8) +
+  geom_point(size = 2.9) +
+  geom_text(aes(label = fr("%.2f", estimate)), vjust = -0.85, size = 2.6, fontface = "bold", show.legend = FALSE) +
+  annotate("text", x = 0.42, y = 0.65, label = "← Cote plus basse", size = 2.7, color = "#DC2626", fontface = "italic") +
+  annotate("text", x = 4.5,  y = 0.65, label = "Cote plus élevée →", size = 2.7, color = "#16A34A", fontface = "italic") +
+  scale_x_log10(breaks = c(0.5, 1, 2, 4, 8, 16)) +
+  scale_color_manual(values = c(
+    "Significatif (OR > 1)" = "#16A34A",
+    "Significatif (OR < 1)" = "#DC2626",
+    "Non significatif"      = "#64748B"
+  )) +
+  labs(
+    title    = "Modèle B sur les 723 parties, avec la phase",
+    subtitle = "Rapports de cotes et IC à 95 % regroupés par session",
+    x        = "Rapport de cotes (échelle logarithmique)",
+    y        = NULL,
+    color    = NULL
+  ) +
+  theme_lol(base_size = 10.0)
+
+build_roc <- function(y, prob, name) {
+  ths <- sort(unique(c(0, prob, 1)), decreasing = TRUE)
+  tibble(
+    FPR    = vapply(ths, function(t) mean(prob[y == 0] >= t), numeric(1)),
+    TPR    = vapply(ths, function(t) mean(prob[y == 1] >= t), numeric(1)),
+    Modele = name
+  )
+}
+
+roc_df <- bind_rows(
+  build_roc(pvp$win, cv_a, fr("Modèle A : Vision + Contexte (AUC = %.3f)", auc_cv_a)),
+  build_roc(pvp$win, cv_b, fr("Modèle B : Performance complète (AUC = %.3f)", auc_cv_b))
+)
+
+p_roc <- ggplot(roc_df, aes(x = FPR, y = TPR, color = Modele)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "#94A3B8") +
+  annotate("text", x = 0.62, y = 0.52, label = "Hasard (AUC = 0,50)", angle = 45, size = 2.9, color = "#64748B") +
+  geom_line(linewidth = 1.15) +
+  scale_color_manual(values = c("#64748B", "#2563EB")) +
+  coord_equal() +
+  labs(
+    title    = "Courbe ROC (10 plis groupés par session)",
+    subtitle = fr("Exactitude Modèle B : %.1f %% (standardisation par pli)", acc_cv_b),
+    x        = "Taux de faux positifs (1 − Spécificité)",
+    y        = "Taux de vrais positifs (Sensibilité)",
+    color    = NULL
+  ) +
+  theme_lol(base_size = 10.0) +
+  theme(legend.direction = "vertical")
+
+p_forest + p_roc + plot_layout(widths = c(1.25, 1))
+```
+
+```{r fig09_temporal_calibration, fig.width=10.8, fig.height=4.8}
+# Entraînement sur les phases 1 à 3 et test sur la phase 4
+tr_t <- pvp_base %>% filter(phase != "Phase 4")
+te_t <- pvp_base %>% filter(phase == "Phase 4")
+stopifnot(!length(intersect(tr_t$session_id, te_t$session_id)))
+for (cc in cont_cols) {
+  mu <- mean(tr_t[[cc]]); s <- sd(tr_t[[cc]])
+  tr_t[[cc]] <- (tr_t[[cc]] - mu) / s
+  te_t[[cc]] <- (te_t[[cc]] - mu) / s
+}
+
+mt_a <- glm(win ~ vision_min + duree_min + mode_clean + role_grp, data = tr_t, family = binomial())
+mt_b <- glm(win ~ vision_min + log_kda + degats_min + cs_min + gold_min + duree_min + mode_clean + role_grp,
+            data = tr_t, family = binomial())
+
+te_t$prob_a <- predict(mt_a, newdata = te_t, type = "response")
+te_t$prob_b <- predict(mt_b, newdata = te_t, type = "response")
+mt_kda <- glm(win ~ log_kda, data = tr_t, family = binomial())
+prob_kda <- predict(mt_kda, newdata = te_t, type = "response")
+auc_t_b   <- calc_auc(te_t$win, te_t$prob_b)
+brier_a   <- mean((te_t$prob_a - te_t$win)^2)
+brier_b   <- mean((te_t$prob_b - te_t$win)^2)
+
+# Différence appariée de Brier regroupée par session
+te_t$brier_diff <- (te_t$prob_b - te_t$win)^2 - (te_t$prob_a - te_t$win)^2
+brier_test <- cluster_tidy(lm(brier_diff ~ 1, data = te_t), te_t$session_id)
+
+# Pente de calibration (logit des probabilités prédites)
+te_t$lp_b <- qlogis(pmin(pmax(te_t$prob_b, 1e-5), 1 - 1e-5))
+cal_fit <- glm(win ~ lp_b, data = te_t, family = binomial())
+cal_slope <- cluster_tidy(cal_fit, te_t$session_id) %>% filter(term == "lp_b")
+p_slope_vs_1 <- 2 * pnorm(-abs((cal_slope$estimate - 1) / cal_slope$std.error))
+stopifnot(round(auc_t_b, 3) == 0.862, round(cal_slope$estimate, 2) == 0.97,
+          round(brier_b, 3) == 0.151)
+# Tranches de probabilité de 20 points
+cal_bins <- te_t %>%
+  mutate(bin = cut(prob_b, breaks = seq(0, 1, by = 0.2), include.lowest = TRUE)) %>%
+  group_by(bin) %>%
+  summarise(
+    n = n(),
+    pred = mean(prob_b) * 100,
+    obs  = mean(win) * 100,
+    low  = wilson_ci(sum(win), n())$low * 100,
+    high = wilson_ci(sum(win), n())$high * 100,
+    .groups = "drop"
+  )
+
+p_cal1 <- ggplot(cal_bins, aes(x = pred, y = obs)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "#64748B", linewidth = 0.8) +
+  annotate("text", x = 72, y = 63, label = "Calibration parfaite (y = x)", angle = 40, size = 2.8, color = "#64748B") +
+  geom_errorbar(aes(ymin = low, ymax = high), width = 3, linewidth = 0.75, color = "#2563EB") +
+  geom_line(color = "#2563EB", linewidth = 1.0) +
+  geom_point(aes(size = n), color = "#1D4ED8", fill = "#93C5FD", shape = 21, stroke = 1.1) +
+  geom_text(aes(y = high + 3.2, label = fr("n=%d", n)), size = 2.8, fontface = "bold", color = "#1E293B") +
+  scale_x_continuous(limits = c(0, 100)) +
+  scale_y_continuous(limits = c(0, 105)) +
+  labs(
+    title    = fr("Calibration temporelle sur la Phase 4 (n = %d)", nrow(te_t)),
+    subtitle = fr("Phases 1 à 3 puis 4 · AUC %.3f · Pente %.2f (test contre 1, p = %.2f)",
+                       auc_t_b, cal_slope$estimate, p_slope_vs_1),
+    x        = "Probabilité moyenne prédite (%)",
+    y        = "Taux de victoire observé (%, IC à 95 %)",
+    size     = "Effectif"
+  ) +
+  theme_lol(base_size = 10.2)
+
+p_cal2 <- ggplot(te_t, aes(x = prob_b * 100, fill = resultat)) +
+  geom_histogram(position = "identity", alpha = 0.55, bins = 16, color = "white") +
+  scale_fill_manual(values = PAL_WIN) +
+  labs(
+    title    = "Séparation des probabilités hors échantillon",
+    subtitle = fr("Brier · B %.3f et A %.3f (écart %.3f, p = %s)",
+                       brier_b, brier_a, brier_test$estimate, fmt_p(brier_test$p.value)),
+    x        = "Probabilité prédite de victoire (Modèle B, %)",
+    y        = "Nombre de parties (Phase 4)",
+    fill     = "Issue réelle"
+  ) +
+  theme_lol(base_size = 10.2)
+
+p_cal1 + p_cal2 + plot_layout(widths = c(1.05, 1))
+```
+
+<div class="guide-box">
+Le premier graphique montre les rapports de cotes sur les 723 parties, puis les courbes ROC en validation croisée. L’AUC indique la fréquence à laquelle le modèle attribue un score supérieur à une victoire dans une paire victoire-défaite, en comptant les égalités pour moitié. Le modèle avec phase obtient une AUC de 0,856. Le site utilise un autre tirage des groupes et omet la phase (0,851).
+</div>
+
+Sur la **phase 4**, l’AUC du modèle B atteint **0,862**. Au seuil de 50 %, je classe correctement `r sum((prob_kda >= .5) == te_t$win)` parties sur 159 avec le KDA seul et `r sum((te_t$prob_b >= .5) == te_t$win)` avec le modèle B. Celui-ci ajoute cinq statistiques, le mode et le rôle. Seules deux parties de test sont en Swiftplay, contre 272 à l’entraînement.
+
+Sur le deuxième graphique, la diagonale représente l’accord entre les probabilités estimées et les fréquences observées. La **pente de calibration de 0,97** (IC de 0,60 à 1,34) reste imprécise. Le modèle estime en moyenne 54,5 % de victoires pour 50,9 % observées. Le **score de Brier**, moyenne des erreurs de probabilité au carré, passe de 0,253 avec le modèle A à **0,151** avec le modèle B. Une valeur plus basse indique une erreur plus faible.
+
+---
+
+# Axe 4. Début de partie, combats et contrôle de la carte
+
+Je compare les indicateurs au sein de chaque rôle et je limite les valeurs extrêmes à trois écarts-types. Je construis ensuite trois scores et je les centre et réduis sur l’ensemble des parties. Ces scores reflètent mes choix de pondération. Par exemple, le contrôle de la carte accorde deux cinquièmes du poids à la vision et trois cinquièmes aux objectifs (dragons, barons et tourelles).
+
+```{r axe4-compute}
+pvp_ig <- pvp %>%
+  group_by(role_grp) %>%
+  mutate(
+    score_lane_raw = (
+      z_cap(coalesce(lane_gold_exp_adv, early_lane_adv, 0)) +
+      z_cap(coalesce(max_lvl_lead_opp, 0)) +
+      z_cap(coalesce(vis_adv_lane_opp, 0)) +
+      z_cap(turret_plates) +
+      z_cap(takedowns_early)
+    ) / 5,
+    score_tf_raw = (
+      z_cap(kill_participation) -
+      z_cap(pct_time_dead) +
+      (z_cap(heal_shield_min) + z_cap(save_ally)) / 2 +
+      z_cap(cc_kill_ally + pick_kill_ally) +
+      (z_cap(skillshots_hit_min) + z_cap(skillshots_dodged_min)) / 2
+    ) / 5,
+    sub_vis_raw = (z_cap(vision_min) + z_cap(wards_placed_min)) / 2,
+    sub_obj_raw = (z_cap(dragon_takedowns + 2 * baron_takedowns) + z_cap(turret_takedowns) + z_cap(dmg_objectives_min)) / 3,
+    score_macro_raw = (2 * sub_vis_raw + 3 * sub_obj_raw) / 5
+  ) %>%
+  ungroup() %>%
+  mutate(
+    score_lane_z  = as.numeric(scale(score_lane_raw)),
+    score_tf_z    = as.numeric(scale(score_tf_raw)),
+    score_macro_z = as.numeric(scale(score_macro_raw)),
+    sub_vis_z     = as.numeric(scale(sub_vis_raw)),
+    sub_obj_z     = as.numeric(scale(sub_obj_raw)),
+    game_num_100  = game_num / 100
+  )
+
+# Corrélations de Spearman
+sp_lane <- cor.test(pvp_ig$game_num, pvp_ig$score_lane_z, method = "spearman", exact = FALSE)
+sp_tf   <- cor.test(pvp_ig$game_num, pvp_ig$score_tf_z,   method = "spearman", exact = FALSE)
+sp_mac  <- cor.test(pvp_ig$game_num, pvp_ig$score_macro_z, method = "spearman", exact = FALSE)
+sp_vis  <- cor.test(pvp_ig$game_num, pvp_ig$sub_vis_z,    method = "spearman", exact = FALSE)
+sp_obj  <- cor.test(pvp_ig$game_num, pvp_ig$sub_obj_z,    method = "spearman", exact = FALSE)
+
+# Modèles ajustés de tendance chronologique (Vision contre Objectifs)
+m_tr_vis <- lm(sub_vis_z ~ game_num_100 + account + role_grp + queue_f + ns(duree_min, 3), data = pvp_ig)
+tr_vis <- cluster_tidy(m_tr_vis, pvp_ig$session_id) %>% filter(term == "game_num_100")
+```
+
+## Comment mes trois scores évoluent-ils ?
+
+```{r fig10_ingame_progression, fig.width=10.4, fig.height=6.2}
+phase_cuts_ig <- pvp_ig %>% group_by(phase) %>% summarise(start = min(game_num), mid = mean(game_num), .groups = "drop")
+
+df_ig_long <- pvp_ig %>%
+  select(
+    game_num,
+    `1. Contrôle de la carte`  = score_macro_z,
+    `2. Début de partie`      = score_lane_z,
+    `3. Combats et soutien` = score_tf_z
+  ) %>%
+  pivot_longer(-game_num, names_to = "Dimension", values_to = "Score") %>%
+  mutate(Dimension = factor(Dimension, levels = c("1. Contrôle de la carte", "2. Début de partie", "3. Combats et soutien")))
+
+dim_ann <- tibble(
+  Dimension = factor(c("1. Contrôle de la carte", "2. Début de partie", "3. Combats et soutien"),
+                     levels = c("1. Contrôle de la carte", "2. Début de partie", "3. Combats et soutien")),
+  lbl = c(
+    fr("Spearman ρ = %+.3f (p = %s)", sp_mac$estimate, fmt_p(sp_mac$p.value)),
+    fr("Spearman ρ = %+.3f (p = %s)", sp_lane$estimate, fmt_p(sp_lane$p.value)),
+    fr("Spearman ρ = %+.3f (p = %s)", sp_tf$estimate, fmt_p(sp_tf$p.value))
+  )
+)
+
+ggplot(df_ig_long, aes(x = game_num, y = Score, color = Dimension, fill = Dimension)) +
+  geom_vline(data = phase_cuts_ig %>% filter(start > 1), aes(xintercept = start),
+             linetype = "dashed", color = "#CBD5E1", linewidth = 0.6) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "#64748B") +
+  geom_smooth(method = "loess", span = 0.25, linewidth = 1.2, alpha = 0.18) +
+  geom_text(data = dim_ann, aes(x = 20, y = 1.15, label = lbl),
+            inherit.aes = FALSE, hjust = 0, size = 3.1, fontface = "bold", color = "#1E293B") +
+  geom_text(data = phase_cuts_ig, aes(x = mid, y = -1.05, label = phase),
+            inherit.aes = FALSE, size = 2.8, fontface = "italic", color = "#475569") +
+  facet_wrap(~Dimension, ncol = 1) +
+  scale_color_manual(values = c("#2563EB", "#F59E0B", "#10B981")) +
+  scale_fill_manual(values  = c("#2563EB", "#F59E0B", "#10B981")) +
+  coord_cartesian(ylim = c(-1.18, 1.32)) +
+  labs(
+    title    = "Évolution des trois scores composites au fil des parties",
+    subtitle = fr("Les courbes lissées résument les %d parties PvP · Les pointillés séparent les phases", nrow(pvp_ig)),
+    x        = "Numéro chronologique de la partie PvP",
+    y        = "Score standardisé"
+  ) +
+  theme_lol(base_size = 10.5) +
+  theme(legend.position = "none")
+```
+
+## Vision et objectifs
+
+```{r fig11_macro_decomposition, fig.width=10.8, fig.height=4.9}
+# Régression logistique avec deux composantes du contrôle de la carte
+m_decomp <- glm(win ~ score_lane_z + score_tf_z + sub_vis_z + sub_obj_z + queue_f + role_grp + phase + account,
+                data = pvp_ig, family = binomial())
+m_duree <- update(m_decomp, . ~ . + ns(duree_min, 3))
+vision_duree <- cluster_tidy(m_duree, pvp_ig$session_id, exponentiate = TRUE) %>%
+  filter(term == "sub_vis_z")
+or_decomp <- cluster_tidy(m_decomp, pvp_ig$session_id, exponentiate = TRUE) %>%
+  filter(term %in% c("score_lane_z", "score_tf_z", "sub_vis_z", "sub_obj_z", "phasePhase 4")) %>%
+  mutate(
+    Label = dplyr::recode(
+      term,
+      "sub_obj_z"    = "Objectifs",
+      "score_lane_z" = "Début de partie",
+      "score_tf_z"   = "Combats et soutien",
+      "sub_vis_z"    = "Vision et balises",
+      "phasePhase 4" = "Phase 4 contre P1"
+    ),
+    Direction = case_when(
+      p.value < 0.05 & estimate > 1 ~ "Significatif (OR > 1)",
+      p.value < 0.05 & estimate < 1 ~ "Significatif (OR < 1)",
+      TRUE                          ~ "Non significatif"
+    )
+  ) %>%
+  arrange(estimate) %>%
+  mutate(Label = factor(Label, levels = Label))
+
+p_mac_l <- pvp_ig %>%
+  select(
+    game_num,
+    `Vision et balises` = sub_vis_z,
+    `Objectifs` = sub_obj_z
+  ) %>%
+  pivot_longer(-game_num, names_to = "Composante", values_to = "Score") %>%
+  ggplot(aes(x = game_num, y = Score, color = Composante, fill = Composante)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "#64748B") +
+  geom_smooth(method = "loess", span = 0.28, linewidth = 1.25, alpha = 0.16) +
+  scale_color_manual(values = c("Vision et balises" = "#2563EB", "Objectifs" = "#DC2626")) +
+  scale_fill_manual(values  = c("Vision et balises" = "#2563EB", "Objectifs" = "#DC2626")) +
+  labs(
+    title    = "Vision et objectifs au fil des parties",
+    subtitle = fr("Vision ρ = %+.3f (%+.2f ET/100 parties) · Objectifs ρ = %+.3f",
+                       sp_vis$estimate, tr_vis$estimate, sp_obj$estimate),
+    x        = "Numéro chronologique de la partie PvP",
+    y        = "Sous-score standardisé",
+    color    = NULL,
+    fill     = NULL
+  ) +
+  theme_lol(base_size = 10.2)
+
+p_mac_r <- ggplot(or_decomp, aes(x = estimate, y = Label, color = Direction)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "#475569") +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.22, linewidth = 0.9) +
+  geom_point(size = 3.4) +
+  geom_text(aes(label = fr("OR = %.2f (p = %s)", estimate, fmt_p(p.value))),
+            vjust = -1.0, size = 2.8, fontface = "bold", show.legend = FALSE) +
+  scale_x_log10(limits = c(0.35, 9.8), breaks = c(0.5, 1, 2, 4, 8)) +
+  scale_color_manual(values = c(
+    "Significatif (OR > 1)" = "#16A34A",
+    "Significatif (OR < 1)" = "#DC2626",
+    "Non significatif"      = "#64748B"
+  )) +
+  labs(
+    title    = "Liens avec la victoire",
+    subtitle = fr("Objectifs OR = %.2f · Phase 4 contre phase 1 (OR = %.2f)",
+                       or_decomp$estimate[or_decomp$term == "sub_obj_z"],
+                       or_decomp$estimate[or_decomp$term == "phasePhase 4"]),
+    x        = "Rapport de cotes (échelle logarithmique)",
+    y        = NULL,
+    color    = NULL
+  ) +
+  theme_lol(base_size = 10.0)
+
+p_mac_l + p_mac_r + plot_layout(widths = c(1.05, 1.15))
+```
+
+Le score de vision augmente au fil des parties, toutes files confondues. Pour les objectifs, je ne distingue pas de tendance monotone nette (ρ = −0,005). À droite, quatre lignes correspondent à un écart-type de plus pour chaque score. Une autre ligne compare les phases 4 et 1. Cet écart reste incertain (OR de 0,93, IC de 0,45 à 1,92).
+
+Le rapport de cotes pour la vision passe de 0,71 à `r round(vision_duree$estimate, 2)` quand j’ajoute la durée finale au modèle. Cette durée dépend elle-même du déroulement de la partie. Le sens de l’association est donc fragile.
+
+## Est-ce que je gagne plus souvent après un début actif ?
+
+Sur les 701 parties d’au moins 15 minutes, je compte mes éliminations et aides précoces selon l’indicateur de Riot. Le fichier ne précise pas la durée exacte de cette période. J’estime l’interaction entre ce nombre et la durée finale à phase, compte, rôle et file comparables. Le seuil de quatre actions, la médiane, sert uniquement au graphique.
+
+```{r fig12_snowball_duration, fig.width=10.6, fig.height=4.8}
+pvp15 <- pvp %>%
+  filter(duree_min >= 15) %>%
+  mutate(
+    early_grp = factor(ifelse(takedowns_early >= 4, "≥ 4 actions précoces", "< 4 actions précoces"),
+                       levels = c("< 4 actions précoces", "≥ 4 actions précoces")),
+    dur_bin   = cut(duree_min, breaks = c(15, 20, 25, 30, 35, Inf), right = FALSE,
+                    labels = c("15–20\nmin", "20–25\nmin", "25–30\nmin", "30–35\nmin", "≥ 35\nmin")),
+    dur_10    = duree_min / 10
+  )
+
+m_snow <- glm(win ~ takedowns_early * dur_10 + phase + account + role_grp + queue_f, data = pvp15, family = binomial())
+snow_int <- cluster_tidy(m_snow, pvp15$session_id, exponentiate = TRUE) %>% filter(term == "takedowns_early:dur_10")
+
+# Rapport de cotes par action précoce supplémentaire à 20 et 35 minutes
+b_td  <- coef(m_snow)["takedowns_early"]
+b_int <- coef(m_snow)["takedowns_early:dur_10"]
+or_20 <- exp(b_td + 2.0 * b_int)
+or_35 <- exp(b_td + 3.5 * b_int)
+
+snow_df <- pvp15 %>%
+  group_by(dur_bin, early_grp) %>%
+  summarise(
+    n = n(),
+    wr = mean(win) * 100,
+    low = wilson_ci(sum(win), n())$low * 100,
+    high = wilson_ci(sum(win), n())$high * 100,
+    .groups = "drop"
+  )
+
+ggplot(snow_df, aes(x = dur_bin, y = wr, color = early_grp, group = early_grp)) +
+  geom_hline(yintercept = 50, linetype = "dashed", color = "#64748B") +
+  geom_ribbon(aes(ymin = low, ymax = high, fill = early_grp), alpha = 0.13, color = NA) +
+  geom_line(linewidth = 1.25) +
+  geom_point(size = 3.2) +
+  geom_text(aes(label = fr("%.0f %%", wr), vjust = ifelse(as.integer(early_grp) == 1, 2, -1.1)),
+            size = 3.1, fontface = "bold", show.legend = FALSE) +
+  scale_color_manual(values = c("#DC2626", "#16A34A")) +
+  scale_fill_manual(values  = c("#DC2626", "#16A34A")) +
+  scale_y_continuous(limits = c(10, 92)) +
+  labs(
+    title    = "Activité en début de partie et taux de victoire selon la durée finale",
+    subtitle = fr("Interaction par tranche de 10 min · OR = %.3f [%.3f à %.3f], p = %s (%d parties)",
+                       snow_int$estimate, snow_int$conf.low, snow_int$conf.high, fmt_p(snow_int$p.value), nrow(pvp15)),
+    x        = "Durée finale de la partie",
+    y        = "Taux de victoire observé (%, IC à 95 %)",
+    color    = NULL,
+    fill     = NULL,
+    caption  = fr("OR par action précoce supplémentaire · %.2f à 20 min et %.2f à 35 min", or_20, or_35)
+  ) +
+  theme_lol()
+```
+
+<div class="guide-box">
+Les rubans représentent les intervalles de Wilson. Chaque tranche inclut sa borne inférieure et exclut sa borne supérieure.
+</div>
+
+De 15 à moins de 20 minutes, j’ai gagné 52 parties sur 69 (75 %) après au moins quatre actions précoces, contre 18 sur 52 (35 %) en dessous de ce seuil. À partir de 35 minutes, j’ai gagné 51 % des parties dans les deux groupes. Je ne peux pas en déduire qu’il faut écourter la partie.
+
+## Évolution de sept indicateurs entre les phases 1 et 4
+
+```{r fig13_dumbbell_p1_p4, fig.width=10.6, fig.height=4.8}
+metric_specs <- list(
+  list(var = "vision_min",         lbl = "Vision / min",                 pil = "Macro (Vision)",    inv = FALSE, fmt = "%.2f"),
+  list(var = "wards_placed_min",   lbl = "Balises posées / min",           pil = "Macro (Vision)",    inv = FALSE, fmt = "%.2f"),
+  list(var = "vis_adv_lane_opp",   lbl = "Avance en vision sur mon adversaire",   pil = "Début de partie",     inv = FALSE, fmt = "%+.2f"),
+  list(var = "skillshots_hit_min", lbl = "Tirs réussis / min",     pil = "Teamfight",         inv = FALSE, fmt = "%.2f"),
+  list(var = "pct_time_dead",      lbl = "Temps en vie (%)",       pil = "Teamfight",         inv = TRUE,  fmt = "%.1f%%"),
+  list(var = "takedowns_early",    lbl = "Actions précoces",           pil = "Début de partie",     inv = FALSE, fmt = "%.1f"),
+  list(var = "dragon_takedowns",   lbl = "Prises de dragon avec mon aide",  pil = "Macro (Objectifs)", inv = FALSE, fmt = "%.2f")
+)
+
+dumb_df <- bind_rows(lapply(metric_specs, function(ms) {
+  x <- pvp[[ms$var]]
+  if (isTRUE(ms$inv)) x <- (1 - x) * 100
+  z <- as.numeric(scale(x))
+  z1 <- mean(z[pvp$phase == "Phase 1"], na.rm = TRUE)
+  z4 <- mean(z[pvp$phase == "Phase 4"], na.rm = TRUE)
+  m1 <- median(x[pvp$phase == "Phase 1"], na.rm = TRUE)
+  m4 <- median(x[pvp$phase == "Phase 4"], na.rm = TRUE)
+  tibble(
+    Metrique = ms$lbl, Pilier = ms$pil,
+    z_p1 = z1, z_p4 = z4, delta = z4 - z1,
+    lbl_p1 = fr(ms$fmt, m1), lbl_p4 = fr(ms$fmt, m4)
+  )
+})) %>%
+  arrange(delta) %>%
+  mutate(Metrique = factor(Metrique, levels = Metrique))
+
+ggplot(dumb_df) +
+  geom_vline(xintercept = 0, linetype = "dotted", color = "#94A3B8") +
+  geom_segment(aes(x = z_p1, xend = z_p4, y = Metrique, yend = Metrique),
+               color = "#94A3B8", linewidth = 1.4,
+               arrow = arrow(length = unit(0.18, "cm"), type = "closed")) +
+  geom_point(aes(x = z_p1, y = Metrique, color = "Phase 1"), size = 3.8) +
+  geom_point(aes(x = z_p4, y = Metrique, color = "Phase 4"), size = 3.8) +
+  geom_text(aes(x = z_p1 - 0.08, y = Metrique, label = lbl_p1), hjust = 1, size = 3.0, color = "#1D4ED8", fontface = "bold") +
+  geom_text(aes(x = z_p4 + 0.08, y = Metrique, label = lbl_p4), hjust = 0, size = 3.0, color = "#6D28D9", fontface = "bold") +
+  scale_color_manual(values = c("Phase 1" = "#2563EB", "Phase 4" = "#8B5CF6")) +
+  scale_x_continuous(limits = c(-1.15, 1.35)) +
+  labs(
+    title    = "Sept indicateurs entre les phases 1 et 4",
+    subtitle = "Les points situent les moyennes de chaque phase · Les chiffres donnent les médianes en unités d’origine",
+    x        = "Écart à la moyenne des parties renseignées, en écarts-types",
+    y        = NULL,
+    color    = "Période"
+  ) +
+  theme_lol(base_size = 10.5)
+```
+
+---
+
+# Axe 5. Quel est le rang visible des autres joueurs en Solo/Duo ?
+
+Sur mon compte principal, j’ai pu retrouver le rang des neuf autres joueurs pour 13 parties classées en Solo/Duo. Mon rang visible au moment du relevé était **Bronze III**. Les rangs proviennent de League-v4 et ont été relevés après les parties. Ils ne donnent accès ni au classement caché ni au rang de chacun le jour de la rencontre.
+
+Je considère un coéquipier comme récurrent si je l’ai retrouvé dans au moins deux parties classées. Cela ne permet pas de confirmer si j’avais choisi de jouer avec cette personne. Pour chaque groupe, je calcule la moyenne des rangs moyens des neuf autres comptes et je ne présente que la division correspondante.
+
+```{r axe5-mmr}
+phases_solo <- pvp %>%
+  filter(queue_id == 420) %>%
+  transmute(solo_match_num = row_number(), account, mois, phase)
+
+solo <- read_games("../data/ranked_solo_lobbies.csv") %>%
+  select(solo_match_num, account, mois, queue_context, n_ranked_peers,
+         lobby_mmr_mean, account_curr_label) %>%
+  left_join(phases_solo, by = c("solo_match_num", "account", "mois"))
+stopifnot(!anyNA(solo$phase))
+
+divisions <- paste(rep(c("Fer", "Bronze", "Argent", "Or", "Platine", "Émeraude", "Diamant"),
+                       each = 4), c("IV", "III", "II", "I"))
+solo_b <- solo %>% filter(account == "Account_B", n_ranked_peers == 9, !is.na(lobby_mmr_mean))
+rang_visible <- unique(solo_b$account_curr_label)
+stopifnot(length(rang_visible) == 1, rang_visible %in% divisions)
+
+rangs <- solo_b %>%
+  mutate(recurrent = ifelse(queue_context == "DuoQ", "Avec", "Sans")) %>%
+  group_by(phase, recurrent) %>%
+  summarise(parties = n(), division = divisions[1 + floor(mean(lobby_mmr_mean) / 100)],
+            .groups = "drop") %>%
+  arrange(phase, desc(recurrent))
+
+kable(rangs, col.names = c("Phase", "Coéquipier récurrent", "Parties", "Division moyenne"))
+```
+
+```{r fig14_rangs_solo, fig.width=9.0, fig.height=5.3}
+rangs_plot <- rangs %>%
+  mutate(groupe = fr("%s · %s (%d parties)", phase, recurrent, parties),
+         groupe = factor(groupe, levels = rev(groupe)),
+         indice = match(division, divisions))
+repere <- match(rang_visible, divisions)
+graduations <- seq(min(c(repere, rangs_plot$indice)), max(c(repere, rangs_plot$indice)))
+
+ggplot(rangs_plot, aes(indice, groupe, colour = phase)) +
+  geom_vline(xintercept = repere, linetype = "dashed", colour = "#64748B") +
+  geom_point(size = 5) +
+  geom_text(aes(label = division), vjust = -1.4, fontface = "bold", size = 3.6) +
+  scale_colour_manual(values = PAL_PHASE, guide = "none") +
+  scale_x_continuous(breaks = graduations, labels = divisions[graduations],
+                     expand = expansion(add = 0.6)) +
+  scale_y_discrete(expand = expansion(add = 0.7)) +
+  labs(title = "Rang moyen des neuf autres comptes en Solo/Duo",
+       subtitle = "Parties avec ou sans coéquipier récurrent",
+       caption = paste("Les pointillés indiquent mon rang visible au moment du relevé,", rang_visible),
+       x = "Division", y = NULL) +
+  theme_lol() +
+  theme(panel.grid.major.y = element_line(colour = "#E2E8F0"))
+```
+
+En phase 4, la moyenne correspond à la division **Bronze II** dans les six parties sans coéquipier récurrent et à **Argent II** dans les cinq autres. Les groupes sont petits et les rencontres avec les mêmes personnes peuvent se ressembler. Je ne peux pas isoler le rôle du jeu en duo.
+
+---
+
+# Axe 6. Mes cinq champions les plus joués
+
+J’ai joué Milio, Mel, Nami, Brand et Ahri au moins 30 fois chacun. Ensemble, ils représentent 87,4 % de mes parties PvP. Pour les comparer, je calcule leurs taux de victoire observés, puis des taux ajustés.
+
+Pour chaque champion, j’estime la probabilité de victoire dans chacun des 632 contextes observés en gardant la phase, la file, le rôle et le compte. Je fais la moyenne de ces probabilités. Cette méthode suppose que le modèle s’applique aussi aux contextes où je n’ai jamais joué ce champion.
+
+```{r axe6-champions-compute}
+top5_names <- pvp %>%
+  count(champion, sort = TRUE) %>%
+  filter(n >= 30) %>%
+  pull(champion)
+
+pvp_c5 <- pvp %>%
+  filter(champion %in% top5_names) %>%
+  mutate(
+    champion = factor(champion, levels = top5_names),
+    dur_band = cut(duree_min, breaks = c(0, 25, 32, Inf), right = FALSE,
+                   labels = c("Court\n(< 25 min)", "Moyen\n(25–32 min)", "Long\n(≥ 32 min)"))
+  )
+
+# Homogénéité brute & probabilités ajustées (référence marginale standardisée)
+chi_c5 <- chisq.test(table(pvp_c5$champion, pvp_c5$win))
+m_c5 <- glm(win ~ champion + phase + queue_f + role_grp + account, data = pvp_c5, family = binomial())
+
+# Calcul de la probabilité marginale ajustée par standardisation
+adj_wr <- vapply(levels(pvp_c5$champion), function(ch) {
+  nd <- pvp_c5 %>% mutate(champion = factor(ch, levels = levels(pvp_c5$champion)))
+  mean(predict(m_c5, newdata = nd, type = "response")) * 100
+}, numeric(1))
+
+c5_summary <- pvp_c5 %>%
+  group_by(champion) %>%
+  summarise(
+    N = n(),
+    WR_brut = mean(win) * 100,
+    low = wilson_ci(sum(win), n())$low * 100,
+    high = wilson_ci(sum(win), n())$high * 100,
+    Role_Dom = paste0(round(mean(role == "UTILITY") * 100), " %"),
+    KDA_med = round(median(kda), 2),
+    Vis_med = round(median(vision_min), 2),
+    Dmg_med = round(median(degats_min), 0),
+    Heal_med = round(median(heal_shield_min), 0),
+    Dead_pct = round(median(pct_time_dead) * 100, 1),
+    .groups = "drop"
+  ) %>%
+  mutate(WR_ajuste = round(adj_wr[as.character(champion)], 1))
+
+# Test de Fisher selon la durée des parties avec Ahri
+ahri_df <- pvp_c5 %>% filter(champion == "Ahri") %>% mutate(is_late = duree_min >= 32)
+fish_ahri_late <- fisher.test(table(ahri_df$is_late, ahri_df$win))
+wr_ahri_early  <- round(mean(ahri_df$win[!ahri_df$is_late]) * 100, 1)
+wr_ahri_late   <- round(mean(ahri_df$win[ahri_df$is_late]) * 100, 1)
+
+# Test de Fisher pour Milio et Ahri à partir de 32 minutes
+late_ma <- pvp_c5 %>% filter(champion %in% c("Milio", "Ahri"), duree_min >= 32)
+fish_milio_ahri <- fisher.test(table(droplevels(late_ma$champion), late_ma$win))
+
+kable(
+  c5_summary %>% select(Champion = champion, N, Role_Dom, WR_brut, WR_ajuste, KDA_med, Vis_med, Dmg_med, Heal_med, Dead_pct) %>%
+    mutate(WR_brut = round(WR_brut, 1)),
+  col.names = c("Champion", "N", "Support", "Victoires (%)", "Ajusté (%)", "KDA", "Vision/min", "Dégâts/min", "Soins et boucliers/min", "Temps de mort (%)"),
+  caption = fr("Mes cinq champions principaux (%d parties, %.1f %% du total). Les cinq dernières colonnes donnent les médianes.",
+                    nrow(pvp_c5), nrow(pvp_c5) / nrow(pvp) * 100)
+)
+```
+
+## Taux de victoire selon le champion et la durée finale
+
+```{r fig15_champion_winrate_scaling, fig.width=11.0, fig.height=5.2}
+PAL_CHAMP <- c(
+  "Milio" = "#10B981",
+  "Mel"   = "#8B5CF6",
+  "Nami"  = "#0EA5E9",
+  "Brand" = "#F97316",
+  "Ahri"  = "#EC4899"
+)
+
+# Taux bruts et ajustés
+c5_plot <- c5_summary %>%
+  arrange(WR_brut) %>%
+  mutate(lbl_ch = factor(fr("%s\n(n=%d · %s Support)", champion, N, Role_Dom),
+                         levels = fr("%s\n(n=%d · %s Support)", champion, N, Role_Dom)))
+
+p_c5_wr <- ggplot(c5_plot, aes(x = WR_brut, y = lbl_ch)) +
+  geom_vline(xintercept = 50, linetype = "dashed", color = "#64748B") +
+  geom_errorbarh(aes(xmin = low, xmax = high, color = champion), height = 0.22, linewidth = 0.95) +
+  geom_point(aes(color = champion), size = 3.8) +
+  geom_point(aes(x = WR_ajuste), shape = 23, size = 3.2, fill = "#0F172A", color = "white", stroke = 0.8) +
+  geom_text(aes(x = WR_brut, label = fr("%.1f %%", WR_brut)),
+            vjust = -1.05, size = 3.0, fontface = "bold", color = "#0F172A") +
+  scale_color_manual(values = PAL_CHAMP, guide = "none") +
+  scale_x_continuous(limits = c(25, 70), breaks = seq(30, 70, 10)) +
+  labs(
+    title    = "Taux de victoire observés et ajustés",
+    subtitle = fr("Ronds · taux bruts (χ², p = %.2f)     Losanges · taux ajustés", chi_c5$p.value),
+    x        = "Taux de victoire (%)",
+    y        = NULL
+  ) +
+  theme_lol(base_size = 10.0)
+
+# Taux par tranche de durée
+c5_scale <- pvp_c5 %>%
+  group_by(champion, dur_band) %>%
+  summarise(n = n(), wr = mean(win) * 100, .groups = "drop")
+
+c5_end_lbl <- c5_scale %>%
+  filter(dur_band == "Long\n(≥ 32 min)") %>%
+  mutate(y_lbl = case_when(
+    champion == "Brand" ~ wr + 1.4,
+    champion == "Nami"  ~ wr - 1.8,
+    TRUE                ~ wr
+  ))
+
+p_c5_sc <- ggplot(c5_scale, aes(x = dur_band, y = wr, color = champion, group = champion)) +
+  geom_hline(yintercept = 50, linetype = "dashed", color = "#64748B") +
+  geom_line(linewidth = 1.15, alpha = 0.88) +
+  geom_point(aes(size = n), alpha = 0.92) +
+  geom_text(
+    data = c5_end_lbl,
+    aes(y = y_lbl, label = fr("%s (%.0f%%)", champion, wr)),
+    hjust = -0.14, size = 3.0, fontface = "bold", show.legend = FALSE
+  ) +
+  scale_color_manual(values = PAL_CHAMP, guide = "none") +
+  scale_size_continuous(range = c(2.5, 5.5), breaks = c(20, 50, 90)) +
+  scale_y_continuous(limits = c(8, 82), breaks = seq(20, 80, 20)) +
+  scale_x_discrete(expand = expansion(mult = c(0.12, 0.38))) +
+  labs(
+    title    = "Victoires selon la durée finale",
+    subtitle = fr("Ahri avant et dès 32 min : %.0f%% et %.0f%% (Fisher p=%s)",
+                       wr_ahri_early, wr_ahri_late, fmt_p(fish_ahri_late$p.value)),
+    x        = "Durée finale de la partie",
+    y        = "Taux de victoire observé (%)",
+    size     = "N parties"
+  ) +
+  theme_lol(base_size = 10.0)
+
+p_c5_wr + p_c5_sc + plot_layout(widths = c(1.0, 1.25))
+```
+
+<div class="guide-box">
+Les intervalles de Wilson portent uniquement sur les taux observés. Le test du χ² compare ces taux bruts. À droite, la taille du point indique le nombre de parties. La tranche intermédiaire inclut 25 minutes et exclut 32 minutes.
+</div>
+
+## Quel profil se dégage pour chaque champion ?
+
+```{r fig16_champion_strengths_heatmap, fig.width=10.8, fig.height=5.2}
+hm_specs <- list(
+  list(var = "win",              lbl = "Victoires",               scale100 = TRUE,  inv = FALSE, fn = mean,   fmt = "%.0f%%"),
+  list(var = "pct_time_dead",    lbl = "Temps\nen vie",    scale100 = TRUE,  inv = TRUE,  fn = median, fmt = "%.1f%%"),
+  list(var = "takedowns_early",  lbl = "Actions\nprécoces",    scale100 = FALSE, inv = FALSE, fn = mean,   fmt = "%.1f"),
+  list(var = "kill_participation", lbl = "Participation\naux élimin.", scale100 = TRUE, inv = FALSE, fn = median, fmt = "%.0f%%"),
+  list(var = "degats_min",       lbl = "Dégâts\n/ min",         scale100 = FALSE, inv = FALSE, fn = median, fmt = "%.0f"),
+  list(var = "heal_shield_min",  lbl = "Soins &\nBoucliers/min", scale100 = FALSE, inv = FALSE, fn = median, fmt = "%.0f"),
+  list(var = "cc_kill_ally",     lbl = "Contrôles\navec allié", scale100 = FALSE, inv = FALSE, fn = mean,   fmt = "%.1f"),
+  list(var = "vision_min",       lbl = "Vision\n/ min",         scale100 = FALSE, inv = FALSE, fn = median, fmt = "%.2f"),
+  list(var = "vis_adv_lane_opp", lbl = "Avance\nen vision", scale100 = FALSE, inv = FALSE, fn = median, fmt = "%+.2f")
+)
+
+hm_df <- bind_rows(lapply(hm_specs, function(sp) {
+  pvp_c5 %>%
+    group_by(champion) %>%
+    summarise(
+      raw = {
+        v <- .data[[sp$var]]
+        if (isTRUE(sp$inv)) v <- 1 - v
+        val <- sp$fn(v, na.rm = TRUE)
+        if (isTRUE(sp$scale100)) val * 100 else val
+      },
+      .groups = "drop"
+    ) %>%
+    mutate(
+      Metrique = sp$lbl,
+      z_rel    = as.numeric(scale(raw)),
+      lbl_val  = fr(sp$fmt, raw)
+    )
+})) %>%
+  mutate(
+    Metrique = factor(Metrique, levels = vapply(hm_specs, function(x) x$lbl, character(1))),
+    champion = factor(champion, levels = rev(top5_names)),
+    txt_col  = "black"
+  )
+
+ggplot(hm_df, aes(x = Metrique, y = champion, fill = z_rel)) +
+  geom_tile(color = "white", linewidth = 1.2) +
+  geom_text(aes(label = lbl_val, color = txt_col), size = 3.3, fontface = "bold") +
+  scale_color_identity() +
+  scale_fill_gradient2(
+    low = "#DC2626", mid = "#F8FAFC", high = "#16A34A", midpoint = 0,
+    limits = c(-1.8, 1.8), oob = scales::squish,
+    breaks = c(-1.5, 0, 1.5),
+    labels = c("Plus bas", "Moyenne des cinq", "Plus haut")
+  ) +
+  guides(fill = guide_colorbar(barwidth = unit(7.0, "cm"), barheight = unit(0.45, "cm"),
+                               title.position = "top", title.hjust = 0.5)) +
+  labs(
+    title    = "Neuf indicateurs pour mes cinq champions principaux",
+    subtitle = "Je compare les cinq champions séparément dans chaque colonne",
+    x        = NULL,
+    y        = NULL,
+    fill     = "Profil relatif parmi mes 5 champions"
+  ) +
+  theme_lol(base_size = 10.2) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(size = 9.0, face = "bold"),
+    axis.text.y = element_text(size = 11.0, face = "bold")
+  )
+```
+
+<div class="guide-box">
+La couleur indique la position par rapport à la moyenne des cinq champions. Les chiffres indiquent les valeurs observées. Je calcule la moyenne pour le taux de victoire, les actions précoces et les contrôles avec un allié. Pour les autres mesures, je prends la médiane.
+</div>
+
+- **Milio** (211 parties). J’ai gagné 54,5 % des parties. C’est avec lui que je passe le plus de temps en vie (96,5 %).
+- **Mel** (158 parties). Ma médiane de dégâts infligés par minute est la plus élevée des cinq (506).
+- **Nami** (131 parties). Je participe en moyenne à 4,6 éliminations en début de partie. Son taux de victoire ajusté atteint 58,2 %.
+- **Brand** (89 parties). Mes dégâts atteignent 472 par minute en médiane. Je passe 8,5 % du temps de jeu à attendre de revenir en vie.
+- **Ahri** (43 parties). Avant 32 minutes, j’ai gagné 15 parties sur 23, puis 3 sur 20 à partir de cette durée. J’ai choisi cette comparaison après avoir regardé plusieurs champions. Le test de Fisher (*p* = 0,0016) ignore les liens entre les parties d’une même session. Je reste prudente sur ce résultat.
+
+<div class="limit-box">
+**Limites.** La comparaison globale des taux bruts reste incertaine (*p* = 0,65). J’ai joué Ahri uniquement en phase 4. Pour 482 des 632 contextes où je simule son taux de victoire, je n’ai jamais joué cette combinaison de phase, de file, de rôle et de compte avec elle.
+</div>
+
+---
+
+# Axe 7. Mes choix d’équipement et les chronologies
+
+Je relie les six emplacements d’objets et la relique de fin de partie au dictionnaire de Riot Data Dragon. Je regroupe les variantes de Swiftplay sous le même nom. L’inventaire final dépend notamment de la durée et des ressources accumulées. Une association avec la victoire peut donc refléter une avance déjà acquise.
+
+## À quelle fréquence est-ce que je termine avec le Brouilleur oraculaire ?
+
+```{r fig17_trinket_evolution, fig.width=10.8, fig.height=4.8}
+item_dict <- read.csv("../data/item_dictionary.csv", stringsAsFactors = FALSE, fileEncoding = "UTF-8") %>%
+  mutate(item_id = as.character(item_id))
+
+supp_tr <- pvp %>% filter(role == "UTILITY")
+tab_or_ph <- table(supp_tr$phase, supp_tr$has_oracle_lens)
+trend_or  <- prop.trend.test(tab_or_ph[, "TRUE"], rowSums(tab_or_ph))
+
+m_or_wk  <- lm(wards_killed_min ~ has_oracle_lens + phase + queue_f + account + duree_min, data = supp_tr)
+m_or_vis <- lm(vision_min       ~ has_oracle_lens + phase + queue_f + account + duree_min, data = supp_tr)
+eff_wk   <- cluster_tidy(m_or_wk,  supp_tr$session_id) %>% filter(term == "has_oracle_lensTRUE")
+eff_vis  <- cluster_tidy(m_or_vis, supp_tr$session_id) %>% filter(term == "has_oracle_lensTRUE")
+
+tr_ph_df <- supp_tr %>%
+  group_by(phase) %>%
+  summarise(
+    n = n(),
+    pct = mean(has_oracle_lens) * 100,
+    low = wilson_ci(sum(has_oracle_lens), n())$low * 100,
+    high = wilson_ci(sum(has_oracle_lens), n())$high * 100,
+    .groups = "drop"
+  )
+
+p_tr1 <- ggplot(tr_ph_df, aes(x = phase, y = pct, fill = phase)) +
+  geom_col(width = 0.56, alpha = 0.88) +
+  geom_errorbar(aes(ymin = low, ymax = high), width = 0.16, linewidth = 0.75, color = "#0F172A") +
+  geom_text(aes(y = pmin(high + 3.2, 104), label = fr("%.1f %%\n(n=%d)", pct, n)),
+            vjust = 0, size = 3.0, fontface = "bold") +
+  scale_fill_manual(values = PAL_PHASE) +
+  scale_y_continuous(limits = c(0, 118), breaks = seq(0, 100, 25)) +
+  labs(
+    title    = "Adoption du Brouilleur oraculaire (Support)",
+    subtitle = fr("n = %d · Tendance Cochran-Armitage p = %s", nrow(supp_tr), fmt_p(trend_or$p.value)),
+    x        = NULL,
+    y        = "Part des parties avec Brouilleur (%, IC à 95 %)"
+  ) +
+  theme_lol(base_size = 10.2) +
+  theme(legend.position = "none")
+
+tr_comp_df <- supp_tr %>%
+  mutate(Trinket = factor(ifelse(has_oracle_lens, "Brouilleur oraculaire", "Balise camouflée"),
+                          levels = c("Balise camouflée", "Brouilleur oraculaire")))
+
+tr_meds <- tr_comp_df %>%
+  group_by(Trinket) %>%
+  summarise(vis = median(vision_min), wk = median(wards_killed_min), .groups = "drop")
+
+p_tr2 <- ggplot(tr_comp_df, aes(x = Trinket, y = vision_min, fill = Trinket)) +
+  geom_violin(alpha = 0.45, color = NA, trim = TRUE) +
+  geom_boxplot(width = 0.22, fill = "white", color = "#0F172A", outlier.alpha = 0.18, linewidth = 0.7) +
+  geom_label(data = tr_meds, aes(x = Trinket, y = vis, label = fr("méd. %.2f", vis)),
+             inherit.aes = FALSE, fill = "white", size = 3.0, fontface = "bold", label.size = 0.25) +
+  scale_fill_manual(values = c("Balise camouflée" = "#F59E0B", "Brouilleur oraculaire" = "#DC2626")) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(
+    title    = "Écart de vision associé (Support)",
+    subtitle = fr("Écarts ajustés · %+.2f point/min (p = %s) · %+.3f balise détruite/min",
+                       eff_vis$estimate, fmt_p(eff_vis$p.value), eff_wk$estimate),
+    x        = NULL,
+    y        = "Score de vision / minute"
+  ) +
+  theme_lol(base_size = 10.2) +
+  theme(legend.position = "none")
+
+p_tr1 + p_tr2 + plot_layout(widths = c(1.1, 1))
+```
+
+<div class="guide-box">
+Le Brouilleur oraculaire révèle et désactive des balises adverses. Je l’avais en fin de partie dans 52,9 % de mes parties en Support en phase 1 et dans 85 à 100 % des parties des phases suivantes. En Normal Draft seul, cette proportion passe de 83 % en phase 1 à 85 % en phase 4.
+</div>
+
+À phase, file, compte et durée comparables, mon score de vision est supérieur de 0,34 point par minute quand je termine avec le Brouilleur. Je détruis aussi environ deux balises de plus pour 30 minutes. Comme je choisis ma relique en cours de jeu, je ne peux pas attribuer ces écarts à l’objet seul.
+
+## Quels objets figurent dans mes inventaires de fin de partie ?
+
+```{r fig18_itemization_builds, fig.width=11.0, fig.height=5.6}
+items_long <- pvp_c5 %>%
+  select(match_id, champion, phase, queue_f, mode_clean, role, win, duree_min, session_id, items_ids) %>%
+  separate_rows(items_ids, sep = "\\|") %>%
+  rename(item_id = items_ids) %>%
+  filter(nzchar(item_id)) %>%
+  left_join(item_dict, by = "item_id") %>%
+  distinct(match_id, name_fr, .keep_all = TRUE)
+
+# Panneau gauche : Trois objets complétés par champion (n >= 15)
+top_items_ch <- items_long %>%
+  filter(is_completed) %>%
+  group_by(champion, name_fr) %>%
+  summarise(
+    n = n(),
+    wr = mean(win) * 100,
+    low = wilson_ci(sum(win), n())$low * 100,
+    high = wilson_ci(sum(win), n())$high * 100,
+    .groups = "drop"
+  ) %>%
+  left_join(pvp_c5 %>% count(champion, name = "n_ch"), by = "champion") %>%
+  mutate(pick_pct = round(n / n_ch * 100, 0)) %>%
+  filter(n >= 15) %>%
+  group_by(champion) %>%
+  slice_max(n, n = 3, with_ties = FALSE) %>%
+  ungroup() %>%
+  mutate(
+    short_nm = dplyr::recode(
+      name_fr,
+      "Régénérateur de pierre de lune" = "Pierre de lune",
+      "Tourment de Liandry"            = "Liandry",
+      "Coiffe de Rabadon"              = "Rabadon",
+      "Sceptre de Rylai"               = "Rylai",
+      "Encensoir ardent"               = "Encensoir",
+      "Mandat impérial"                = "Mandat imp."
+    ),
+    lbl_it = fr("%s (%d%%)", short_nm, pick_pct)
+  )
+
+p_it1 <- ggplot(top_items_ch, aes(x = wr, y = reorder(lbl_it, wr), color = champion)) +
+  geom_vline(xintercept = 50, linetype = "dashed", color = "#64748B") +
+  geom_errorbarh(aes(xmin = low, xmax = high), height = 0.25, linewidth = 0.8) +
+  geom_point(size = 3.0) +
+  geom_text(aes(label = fr("%.0f%%", wr)), vjust = -0.85, size = 2.6, fontface = "bold", show.legend = FALSE) +
+  facet_grid(champion ~ ., scales = "free_y", space = "free_y") +
+  scale_color_manual(values = PAL_CHAMP, guide = "none") +
+  scale_x_continuous(limits = c(5, 85), breaks = seq(20, 80, 20)) +
+  labs(
+    title    = "Objets finaux par champion (jusqu’à trois)",
+    subtitle = "≥ 15 parties · Fréquence entre parenthèses · IC du taux de victoire",
+    x        = "Taux de victoire observé (%)",
+    y        = NULL
+  ) +
+  theme_lol(base_size = 9.5) +
+  theme(strip.text.y = element_text(angle = 0, face = "bold"))
+
+# Évolution de l’objet de Support avec Nami et bottes avec Milio
+nami_sq <- pvp_c5 %>%
+  filter(champion == "Nami") %>%
+  arrange(game_num) %>%
+  mutate(
+    nami_num = row_number(),
+    sq = case_when(
+      grepl("3870", items_ids) ~ "Rêve éveillé",
+      grepl("3871", items_ids) ~ "Zaz'Zak",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  filter(!is.na(sq))
+
+fit_nami_sq <- glm(win ~ I(sq == "Rêve éveillé") + nami_num + phase + mode_clean + duree_min, data = nami_sq, family = binomial())
+or_nami_sq  <- cluster_tidy(fit_nami_sq, nami_sq$session_id, exponentiate = TRUE) %>%
+  filter(term == "I(sq == \"Rêve éveillé\")TRUE")
+nami_p1 <- nami_sq %>% filter(phase == "Phase 1")
+fish_nami_p1 <- fisher.test(table(nami_p1$sq, nami_p1$win))
+
+milio_boots <- items_long %>%
+  filter(champion == "Milio", is_boots, name_fr %in% c("Lucidité pourpre", "Bottes de lucidité", "Bottes")) %>%
+  mutate(
+    Choix = dplyr::recode(
+      name_fr,
+      "Lucidité pourpre"   = "Lucidité pourpre (T3*)",
+      "Bottes de lucidité" = "Bottes lucidité (T2)",
+      "Bottes"             = "Bottes T1 non finies"
+    ),
+    Cas = "2. Bottes de Milio"
+  )
+
+nami_plot_df <- nami_sq %>%
+  mutate(
+    Choix = sq,
+    Cas = fr("1. Objet de Support de Nami (OR ajusté = %.1f, p = %s)", or_nami_sq$estimate, fmt_p(or_nami_sq$p.value))
+  ) %>%
+  select(Cas, Choix, win)
+
+contrast_df <- bind_rows(
+  nami_plot_df,
+  milio_boots %>% select(Cas, Choix, win)
+) %>%
+  group_by(Cas, Choix) %>%
+  summarise(
+    n = n(),
+    wr = mean(win) * 100,
+    low = wilson_ci(sum(win), n())$low * 100,
+    high = wilson_ci(sum(win), n())$high * 100,
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Choix = factor(Choix, levels = c(
+      "Zaz'Zak", "Rêve éveillé",
+      "Bottes T1 non finies", "Bottes lucidité (T2)", "Lucidité pourpre (T3*)"
+    )),
+    fill_col = case_when(
+      Choix == "Rêve éveillé"           ~ "#16A34A",
+      Choix == "Zaz'Zak"                ~ "#DC2626",
+      Choix == "Lucidité pourpre (T3*)" ~ "#F59E0B",
+      TRUE                              ~ "#64748B"
+    )
+  )
+
+p_it2 <- ggplot(contrast_df, aes(x = Choix, y = wr, fill = fill_col)) +
+  geom_col(width = 0.56, alpha = 0.88) +
+  geom_hline(yintercept = 50, linetype = "dashed", color = "#475569") +
+  geom_errorbar(aes(ymin = low, ymax = high), width = 0.16, linewidth = 0.7, color = "#0F172A") +
+  geom_text(aes(y = pmin(high + 3.0, 102), label = fr("%.0f%%\n(n=%d)", wr, n)),
+            vjust = 0, size = 2.9, fontface = "bold") +
+  facet_wrap(~Cas, scales = "free_x", ncol = 1) +
+  scale_fill_identity() +
+  scale_y_continuous(limits = c(0, 118), breaks = seq(0, 100, 25)) +
+  labs(
+    title    = "Deux écarts d'objets, à lire avec prudence",
+    subtitle = "*Les 31 Lucidités pourpres de Milio précèdent la version 26.1",
+    x        = NULL,
+    y        = "Taux de victoire (%, IC à 95 %)"
+  ) +
+  theme_lol(base_size = 9.5)
+
+p_it1 + p_it2 + plot_layout(widths = c(1.05, 1.1))
+```
+
+<div class="guide-box">
+À gauche, je retiens jusqu’à trois objets complets par champion, chacun présent dans au moins 15 inventaires finaux. Les pourcentages entre parenthèses indiquent la fréquence de l’objet et les intervalles portent sur le taux de victoire.
+</div>
+
+**Avec Nami**, j’ai gagné 60,4 % des 106 parties terminées avec Rêve éveillé et 21,7 % des 23 parties terminées avec Zaz’Zak. Le rapport de cotes ajusté vaut `r round(or_nami_sq$estimate, 2)` à expérience sur Nami, phase, mode et durée comparables. Sur mes 23 parties avec Zaz’Zak, 18 datent de la phase 1. Le faible effectif et le contexte du choix de l’objet limitent la comparaison.
+
+**Avec Milio**, j’ai gagné 90 % des parties terminées avec les bottes de niveau 3 Lucidité pourpre. Les 31 cas précèdent la version 26.1. Les conditions d’accès à ces bottes ont changé depuis. Je ne peux pas déduire du taux observé ce que j’aurais gagné avec d’autres bottes.
+
+## Quand ai-je pris le Brouilleur et où se déroulent les combats ?
+
+J’ai tiré jusqu’à 55 parties en Support par phase, soit **198 chronologies**. J’ai retenu les 33 parties de la phase 3 et 55 de chacune des trois autres phases. Les phases les plus courtes pèsent donc davantage dans cet échantillon que dans l’historique complet.
+
+```{r fig19_oracle_timing, fig.width=10.8, fig.height=4.8}
+tl <- read.csv("../data/timelines_support.csv", stringsAsFactors = FALSE, fileEncoding = "UTF-8") %>%
+  mutate(phase = factor(phase, levels = phase_levels)) %>%
+  left_join(pvp %>% select(match_id, vision_min, wards_killed_min, session_id), by = "match_id")
+stopifnot(nrow(tl) == 198)
+tl_or <- tl %>% filter(!is.na(oracle_swap_min))
+kw_or_min <- kruskal.test(oracle_swap_min ~ phase, data = tl_or)
+lm_or_min <- lm(oracle_swap_min ~ phase + mode_clean, data = tl_or)
+or_min_p4 <- cluster_tidy(lm_or_min, tl_or$session_id) %>% filter(term == "phasePhase 4")
+
+cor_or_wk  <- cor.test(tl_or$oracle_swap_min, tl_or$wards_killed_min, method = "spearman", exact = FALSE)
+lm_vis_or  <- lm(vision_min ~ oracle_swap_min + phase + mode_clean, data = tl_or)
+eff_vis_or <- cluster_tidy(lm_vis_or, tl_or$session_id) %>% filter(term == "oracle_swap_min")
+
+or_med_df <- tl_or %>%
+  group_by(phase) %>%
+  summarise(
+    n = n(),
+    med = median(oracle_swap_min),
+    pct12 = mean(oracle_swap_min <= 12) * 100,
+    .groups = "drop"
+  )
+
+p_tl1 <- ggplot(tl_or, aes(x = phase, y = oracle_swap_min, fill = phase)) +
+  geom_hline(yintercept = 12, linetype = "dashed", color = "#475569") +
+  geom_violin(alpha = 0.42, color = NA, trim = TRUE) +
+  geom_boxplot(width = 0.22, fill = "white", color = "#0F172A", outlier.alpha = 0.25, linewidth = 0.65) +
+  geom_jitter(width = 0.08, alpha = 0.22, size = 1.1, color = "#0F172A") +
+  geom_label(data = or_med_df, aes(x = phase, y = 29.5, label = fr("méd. %.1f min\n(%.0f%% ≤ 12 min)", med, pct12)),
+             inherit.aes = FALSE, fill = "white", size = 2.7, fontface = "bold", label.size = 0.2) +
+  scale_fill_manual(values = PAL_PHASE) +
+  scale_y_continuous(limits = c(0, 33), breaks = seq(0, 30, 5)) +
+  labs(
+    title    = fr("Premier achat du Brouilleur (%d parties)", nrow(tl_or)),
+    subtitle = fr("Kruskal-Wallis, p = %.4f · P4 − P1 à mode égal, %+.1f min (p = %.3f)",
+                       kw_or_min$p.value, or_min_p4$estimate, or_min_p4$p.value),
+    x        = NULL,
+    y        = "Minute du premier achat du Brouilleur"
+  ) +
+  theme_lol(base_size = 10.0) +
+  theme(legend.position = "none")
+
+p_tl2 <- ggplot(tl_or, aes(x = oracle_swap_min, y = wards_killed_min, color = phase)) +
+  geom_point(alpha = 0.55, size = 2.0) +
+  geom_smooth(aes(group = 1), method = "lm", color = "#0F172A", fill = "#CBD5E1", linewidth = 1.1) +
+  scale_color_manual(values = PAL_PHASE) +
+  coord_cartesian(xlim = c(0, max(28, ceiling(max(tl_or$oracle_swap_min))))) +
+  labs(
+    title    = "Achat du Brouilleur et balises détruites",
+    subtitle = fr("Spearman ρ = %+.3f (p = %s) · Lien avec la vision, p = %.3f",
+                       cor_or_wk$estimate, fmt_p(cor_or_wk$p.value), eff_vis_or$p.value),
+    x        = "Minute du premier achat du Brouilleur oraculaire",
+    y        = "Balises détruites / minute",
+    color    = "Phase"
+  ) +
+  theme_lol(base_size = 10.0)
+
+p_tl1 + p_tl2 + plot_layout(widths = c(1.15, 1))
+```
+
+<div class="guide-box">
+Je retrouve 163 premiers achats du Brouilleur. Les 35 autres parties se terminent toutes sans cet objet. Après deux des 163 achats, il ne figure plus dans mon inventaire final. La ligne pointillée marque la douzième minute.
+</div>
+
+Les médianes des premiers achats sont de 11,1, 9,5, 8,0 et 9,1 minutes dans l’ordre des phases. Le test de Kruskal-Wallis compare les quatre distributions sans correction par session. Il ne démontre ni une baisse régulière ni une différence précise entre les phases 1 et 4. À mode égal, j’estime l’écart moyen entre ces deux phases à −3,1 minutes. Un achat plus précoce est associé à davantage de balises détruites par minute (ρ = −0,311).
+
+**Source du nombre de poses.** Pour mes 53 chronologies avec Milio, la somme des poses dans les événements dépasse systématiquement celle du bilan final. Je m’en tiens donc aux bilans finaux pour tous les champions.
+
+## Où se concentrent les combats ?
+
+```{r fig20_spatial_rift_map, fig.width=10.6, fig.height=5.2}
+ev <- read.csv("../data/map_events_support.csv", stringsAsFactors = FALSE, fileEncoding = "UTF-8") %>%
+  filter(event_type %in% c("DEATH", "TAKEDOWN")) %>%
+  mutate(
+    # Je place la base alliée en bas à gauche pour les deux camps.
+    x_norm = ifelse(team_side == "Red", 14870 - y, x),
+    y_norm = ifelse(team_side == "Red", 14870 - x, y),
+    Type = factor(ifelse(event_type == "DEATH",
+                         fr("Morts (n = %d)", sum(event_type == "DEATH")),
+                         fr("Éliminations et aides (n = %d)", sum(event_type == "TAKEDOWN"))))
+  )
+stopifnot(nrow(ev) == 3428, n_distinct(ev$match_id) == 195)
+# Repères géométriques schématiques de la Faille de l'Invocateur (coordonnées Riot 0..14870)
+rift_river <- tibble(x = c(3200, 11700), y = c(11700, 3200))
+rift_mid   <- tibble(x = c(1200, 13600), y = c(1200, 13600))
+rift_top   <- tibble(x = c(1200, 1400, 13600), y = c(1200, 13400, 13600))
+rift_bot   <- tibble(x = c(1200, 13400, 13600), y = c(1200, 1400, 13600))
+rift_objs  <- tibble(
+  x = c(5000, 9866, 1400, 13400),
+  y = c(10470, 4414, 1400, 13400),
+  lbl = c("Baron", "Dragon", "Base\nalliée", "Base\nennemie")
+)
+
+ggplot(ev, aes(x = x_norm, y = y_norm)) +
+  geom_path(data = rift_top,   aes(x = x, y = y), inherit.aes = FALSE, color = "#CBD5E1", linewidth = 1.2) +
+  geom_path(data = rift_bot,   aes(x = x, y = y), inherit.aes = FALSE, color = "#CBD5E1", linewidth = 1.2) +
+  geom_path(data = rift_mid,   aes(x = x, y = y), inherit.aes = FALSE, color = "#CBD5E1", linewidth = 1.0, linetype = "dashed") +
+  geom_path(data = rift_river, aes(x = x, y = y), inherit.aes = FALSE, color = "#93C5FD", linewidth = 2.8, alpha = 0.55) +
+  stat_density_2d(aes(fill = after_stat(ndensity)), geom = "raster", contour = FALSE, n = 160, h = c(1600, 1600), alpha = 0.78) +
+  geom_point(alpha = 0.14, size = 0.65, color = "#0F172A") +
+  geom_label(data = rift_objs, aes(x = x, y = y, label = lbl), inherit.aes = FALSE,
+             size = 2.6, fontface = "bold", fill = "white", alpha = 0.88, label.size = 0.2, color = "#1E293B") +
+  facet_wrap(~Type, ncol = 2) +
+  scale_fill_gradientn(
+    colours = c("#F8FAFC00", "#FEF08A88", "#FB923CCC", "#DC2626EE", "#7F1D1DFF"),
+    values  = c(0, 0.12, 0.38, 0.72, 1),
+    guide   = "none"
+  ) +
+  coord_equal(xlim = c(0, 14870), ylim = c(0, 14870), expand = FALSE) +
+  labs(
+    title    = fr("Combats localisés dans %d des %d parties en Support", n_distinct(ev$match_id), nrow(tl)),
+    subtitle = fr("%s événements · Base alliée en bas à gauche, voie du bas à droite", format(nrow(ev), big.mark = " ")),
+    x        = "Coordonnée X (Ouest → Est)",
+    y        = "Coordonnée Y (Sud → Nord)"
+  ) +
+  theme_lol(base_size = 10.2) +
+  theme(
+    panel.background = element_rect(fill = "#F8FAFC", color = "#CBD5E1"),
+    panel.grid = element_blank(),
+    axis.text = element_blank(),
+    axis.ticks = element_blank()
+  )
+```
+
+<div class="guide-box">
+J’ai localisé **3 428 événements dans 195 parties**. Chaque point situe la victime, y compris lorsque j’ai participé à une élimination. Je ramène la base alliée en bas à gauche par symétrie pour le camp rouge. Les couleurs indiquent les concentrations de points par rapport au maximum de chaque panneau.
+</div>
+
+La carte regroupe 791 morts et 2 637 éliminations ou aides, toutes minutes de jeu confondues. Une partie riche en combats pèse davantage. Les données cartographiques ne contiennent pas de positions de balises exploitables.
+
+---
+
+# Ce que je retiens
+
+Mon score de vision a augmenté pendant une période où le jeu et mes habitudes ont changé. En Support et en Normal Draft, je pose en moyenne **trois à quatre balises de plus pour 30 minutes** en phase 4 qu’en phase 1, selon le modèle. Pour savoir si je les place mieux, il me faudrait aussi connaître leur emplacement et ce qu’elles révèlent.
+
+Les bilans de fin de partie permettent de reconnaître une grande partie de mes victoires. Le KDA seul en dit déjà beaucoup. Les conclusions sur mes choix de champion ou d’équipement sont plus fragiles. Pour les vérifier, je voudrais fixer les comparaisons à l’avance et les reprendre sur de nouvelles parties.

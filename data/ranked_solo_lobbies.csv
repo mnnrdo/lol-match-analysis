@@ -1,0 +1,27 @@
+"solo_match_num","account","win","champion","role","queue_context","n_ranked_peers","lobby_mmr_mean","lobby_mmr_median","lobby_mmr_sd","lobby_rank_label","account_curr_score","account_curr_label","mois","apres_maj"
+1,"Account_A",1,"Brand","UTILITY","DuoQ",5,1306.4,1600,477.6,"Gold III 6 LP",NA,NA,"2025-05",FALSE
+2,"Account_A",0,"Nami","UTILITY","DuoQ",6,1540.7,1622.5,310.2,"Gold I 41 LP",NA,NA,"2025-05",FALSE
+3,"Account_B",0,"Mel","UTILITY","Solo pur",0,NA,NA,NA,NA,NA,NA,"2025-10",FALSE
+4,"Account_B",0,"Milio","UTILITY","Solo pur",0,NA,NA,NA,NA,NA,NA,"2026-03",TRUE
+5,"Account_B",1,"Mel","UTILITY","Solo pur",0,NA,NA,NA,NA,NA,NA,"2026-03",TRUE
+6,"Account_B",1,"Milio","UTILITY","Solo pur",0,NA,NA,NA,NA,NA,NA,"2026-03",TRUE
+7,"Account_B",0,"Mel","UTILITY","Solo pur",0,NA,NA,NA,NA,NA,NA,"2026-03",TRUE
+8,"Account_B",0,"Milio","UTILITY","Solo pur",0,NA,NA,NA,NA,NA,NA,"2026-03",TRUE
+9,"Account_B",1,"Mel","UTILITY","Solo pur",0,NA,NA,NA,NA,NA,NA,"2026-03",TRUE
+10,"Account_B",1,"Mel","UTILITY","Solo pur",0,NA,NA,NA,NA,NA,NA,"2026-03",TRUE
+11,"Account_B",1,"Mel","UTILITY","Solo pur",9,445.7,419,218.3,"Bronze IV 46 LP",550,"Bronze III","2026-06",TRUE
+12,"Account_B",0,"Mel","UTILITY","Solo pur",9,500.6,475,377.6,"Bronze III 1 LP",550,"Bronze III","2026-06",TRUE
+13,"Account_B",1,"Ahri","UTILITY","Solo pur",9,604.6,536,296.1,"Bronze II 5 LP",550,"Bronze III","2026-09",TRUE
+14,"Account_B",0,"Ahri","MIDDLE","Solo pur",9,689.9,703,242.9,"Bronze II 90 LP",550,"Bronze III","2026-09",TRUE
+15,"Account_B",0,"Ahri","MIDDLE","Solo pur",9,482.4,432,211.2,"Bronze IV 82 LP",550,"Bronze III","2026-09",TRUE
+16,"Account_A",0,"Ahri","UTILITY","DuoQ",9,994.6,960,233.2,"Silver III 95 LP",NA,NA,"2026-09",TRUE
+17,"Account_A",1,"Milio","UTILITY","DuoQ",9,1042.2,1005,193.7,"Silver II 42 LP",NA,NA,"2026-09",TRUE
+18,"Account_A",0,"Brand","UTILITY","DuoQ",9,941.3,955,234.9,"Silver III 41 LP",NA,NA,"2026-09",TRUE
+19,"Account_B",1,"Mel","UTILITY","DuoQ",9,920.9,927,77.9,"Silver III 21 LP",550,"Bronze III","2026-11",TRUE
+20,"Account_B",1,"Mel","UTILITY","DuoQ",9,977.9,993,187,"Silver III 78 LP",550,"Bronze III","2026-11",TRUE
+21,"Account_B",1,"Milio","UTILITY","DuoQ",9,907,933,220.8,"Silver III 7 LP",550,"Bronze III","2026-11",TRUE
+22,"Account_B",1,"Mel","UTILITY","DuoQ",9,987.1,997,250.1,"Silver III 87 LP",550,"Bronze III","2026-11",TRUE
+23,"Account_B",0,"Mel","UTILITY","DuoQ",9,1229.7,1223,191.7,"Gold IV 30 LP",550,"Bronze III","2026-11",TRUE
+24,"Account_B",1,"Mel","UTILITY","Solo pur",9,535.6,515,152,"Bronze III 36 LP",550,"Bronze III","2026-11",TRUE
+25,"Account_B",1,"Mel","UTILITY","Solo pur",9,987.2,951,206.2,"Silver III 87 LP",550,"Bronze III","2026-11",TRUE
+26,"Account_B",0,"Milio","UTILITY","Solo pur",9,724.2,603,268.6,"Bronze I 24 LP",550,"Bronze III","2026-11",TRUE

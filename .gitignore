@@ -1,0 +1,51 @@
+# ==============================================================================
+# Strict .gitignore — Riot API keys, private account data & large raw exports
+# ==============================================================================
+
+# --- Secrets & API keys ---
+API_key*.json
+*API_key*.json
+*api_key*.json
+!API_key.example.json
+.env
+.env.*
+.Renviron
+
+# --- Local private config (contains real Riot IDs / local paths) ---
+config/*.local.json
+config/local_*.json
+
+# --- Raw Riot API exports (~75 MB JSON) & private account folders ---
+*#*/
+data/raw/
+data/private/
+data/cache_*
+output/
+demos/
+*.json
+!API_key.example.json
+!config/accounts.example.json
+
+# --- Un-anonymized intermediate Excel exports ---
+*.xlsx
+*.xls
+
+# --- R / RStudio session & temporary files ---
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+*_cache/
+*_files/
+*.utf8.md
+*.knit.md
+
+# --- OS / Editor junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+
+reports/rebuilt/

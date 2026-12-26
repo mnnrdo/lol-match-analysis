@@ -1,0 +1,199 @@
+"match_id","phase","account","champion","mode_clean","queue_type","team_side","win","duree_min","oracle_swap_min","first_item_min","first_item_id","gold_10m","gold_diff_10m","xp_diff_10m","gold_15m","gold_diff_15m","xp_diff_15m","wards_early_15m","wards_late_15m","wards_killed_tl"
+"M0041","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Blue",0,18.78,NA,14.98,6653,3379,-175,41,5618,-164,-679,1,0,0
+"M0042","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Red",0,26.32,NA,12.03,324005,3580,-758,374,6004,182,933,1,0,0
+"M0043","Phase 1","Account_A","Brand","Swiftplay","Swiftplay","Red",1,20.33,NA,10.5,2503,4320,NA,NA,7083,NA,NA,1,0,0
+"M0044","Phase 1","Account_A","Brand","Swiftplay","Swiftplay","Red",1,28.38,NA,12.13,2503,3726,16,229,6638,47,-706,1,0,0
+"M0059","Phase 1","Account_A","Brand","Swiftplay","Swiftplay","Red",0,7.53,NA,NA,NA,NA,NA,NA,NA,NA,NA,1,0,0
+"M0066","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Blue",0,31.53,NA,15.21,324005,3110,-141,-450,5314,-553,271,4,1,0
+"M0069","Phase 1","Account_A","Brand","Swiftplay","Swiftplay","Red",0,21.33,NA,10.82,2503,2984,-793,-1021,5543,-861,-2356,2,0,0
+"M0082","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Blue",0,21.73,NA,14.38,326617,3675,-865,-483,6125,-1230,-2102,5,0,0
+"M0087","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Red",1,24.87,NA,13.46,324005,3563,-156,-180,6300,-725,-400,1,0,0
+"M0088","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Blue",0,30.6,27.91,11.57,324005,3616,-630,455,6319,-718,1112,1,2,0
+"M0089","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Blue",1,21.62,NA,14.31,324005,3339,-125,-220,5469,107,701,2,1,0
+"M0093","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Red",0,27.4,NA,11.43,324005,3356,-505,103,6594,382,1614,4,8,0
+"M0096","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Red",0,31.15,29.43,11.85,324005,3565,333,407,5975,431,682,5,1,1
+"M0107","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Blue",1,20.05,NA,13.01,324005,3600,-412,125,6217,-415,699,4,3,13
+"M0115","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Red",1,32.85,15.13,10.97,324005,4362,228,395,6930,-1500,-1136,4,4,0
+"M0119","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Red",0,30.75,28.62,12.3,324005,3374,-272,-484,6177,-434,148,4,3,0
+"M0137","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Red",1,29.58,13.2,13.13,324005,3270,-323,-560,5090,-455,-536,8,12,0
+"M0140","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Blue",0,18.35,NA,9.93,324005,3459,70,499,6093,-636,-382,7,1,0
+"M0156","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Blue",1,15.42,NA,12.47,324005,3298,-268,-76,5623,-57,477,8,0,0
+"M0159","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Red",0,24.05,NA,13.11,324005,3176,62,-31,5509,-625,-810,9,4,0
+"M0166","Phase 1","Account_A","Sona","Swiftplay","Swiftplay","Red",0,31.93,23.52,11.8,326620,3081,-1025,-226,5567,-1455,-1841,3,3,1
+"M0167","Phase 1","Account_A","Sona","Swiftplay","Swiftplay","Red",1,25.47,NA,13.3,326620,3258,-837,-124,5794,-779,-1271,4,4,0
+"M0172","Phase 1","Account_A","Brand","Swiftplay","Swiftplay","Red",1,24.43,NA,13.75,6653,3275,-513,-590,5581,-381,-1356,9,5,0
+"M0184","Phase 1","Account_A","Nami","Swiftplay","Swiftplay","Blue",1,22.08,NA,11.34,324005,3537,585,583,5584,477,1505,5,3,0
+"M0190","Phase 1","Account_A","Nami","Classic (Draft/Ranked)","Normal Draft","Blue",0,27.8,10.69,19.5,4005,2021,-821,-834,3223,-1380,-829,3,6,1
+"M0191","Phase 1","Account_A","Hwei","Classic (Draft/Ranked)","Normal Draft","Blue",0,22.27,NA,17.41,6655,2059,-530,-350,4278,-148,-415,2,0,0
+"M0198","Phase 1","Account_A","Nami","Classic (Draft/Ranked)","Normal Draft","Red",0,17.97,NA,11.71,4005,2271,-409,42,3601,-730,-519,5,2,0
+"M0200","Phase 1","Account_A","Brand","Classic (Draft/Ranked)","Ranked Solo/Duo","Red",1,9.12,NA,NA,NA,1877,65,-230,NA,NA,NA,3,0,0
+"M0202","Phase 1","Account_A","Brand","Classic (Draft/Ranked)","Normal Draft","Blue",0,34.85,16.94,15.3,6653,2205,-865,-343,4367,-243,-311,7,9,1
+"M0206","Phase 1","Account_A","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",0,29.77,NA,13.67,6620,2123,-141,-1061,3767,19,102,18,26,2
+"M0214","Phase 1","Account_A","Milio","Classic (Draft/Ranked)","Normal Draft","Red",0,19.25,16.07,13.04,6620,2363,-452,647,3279,-748,-114,17,9,5
+"M0218","Phase 1","Account_A","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,49.43,10.17,15.52,6620,2209,-257,-344,3435,-679,-328,17,67,4
+"M0219","Phase 1","Account_A","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,22.32,12.31,13.33,6620,1925,-908,-978,3549,-1036,-888,17,11,1
+"M0222","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",0,21.03,9.5,12.31,6620,2339,-452,-321,3547,-971,-1089,17,8,3
+"M0224","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,22.13,9.3,15.81,6620,2161,130,-532,3124,115,-753,18,12,2
+"M0232","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,30.63,8.76,17.2,6620,2218,9,37,3148,-264,-546,16,28,3
+"M0236","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",0,32.82,6.92,17.53,6620,2154,222,131,3211,24,-278,17,33,5
+"M0239","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",0,15.32,NA,14.31,6620,1950,-335,384,3435,-670,-76,13,1,1
+"M0240","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",0,22.57,14.2,14.06,6620,2152,147,-111,3092,148,-602,17,15,2
+"M0243","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",0,32.78,13.94,18.35,6620,2467,-805,-871,3911,-1095,-1099,23,32,4
+"M0244","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,22.98,5.04,18.1,6620,2239,-319,-242,3531,-296,462,16,15,2
+"M0248","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,46.15,4.66,16.08,6620,2203,-350,17,3203,-1227,-655,16,61,4
+"M0252","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,32.65,8.79,12.14,6620,3015,41,-732,4638,4,-539,21,39,0
+"M0254","Phase 1","Account_A","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",0,38.77,9.31,13.07,6620,2313,126,-553,3785,-623,-988,18,41,1
+"M0256","Phase 1","Account_B","Senna","Classic (Draft/Ranked)","Normal Draft","Red",0,41.48,22.2,15.45,3071,2387,-976,-1446,3882,-1617,-2209,7,17,6
+"M0287","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,23.93,13.06,13.04,6620,2605,-192,260,4339,335,381,17,19,5
+"M0288","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,15.45,10.61,15.16,6620,2541,-36,-473,4001,-529,-85,19,0,1
+"M0290","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,20.83,11.14,14.08,6620,2204,-283,-124,3891,318,-101,16,13,2
+"M0293","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",0,15.45,15.07,15.04,6620,2594,-71,32,3675,-627,-450,18,0,0
+"M0300","Phase 1","Account_B","Zilean","Classic (Draft/Ranked)","Normal Draft","Red",1,50.02,9.31,14.66,4005,2333,-1685,-558,3918,-1433,-150,6,21,3
+"M0301","Phase 1","Account_B","Zilean","Classic (Draft/Ranked)","Normal Draft","Blue",1,23.67,9.24,14.97,2065,2044,-692,-605,3370,-1008,-1232,10,8,5
+"M0306","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",0,30.17,9.77,12.48,6617,2509,-54,575,4280,524,1352,17,20,1
+"M0309","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",0,18.2,NA,11.98,6620,2894,561,-5,3850,474,68,16,5,0
+"M0320","Phase 1","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,35,7.68,16.36,6617,2587,-903,-645,4228,-518,-154,17,39,0
+"M0324","Phase 1","Account_B","Brand","Swiftplay","Swiftplay","Blue",0,28.97,12.39,12.23,6653,3203,79,26,5685,382,1157,8,10,2
+"M0325","Phase 2","Account_B","Senna","Swiftplay","Swiftplay","Red",1,23.88,6.77,14.52,3071,3568,455,571,5632,-1043,-2159,5,7,3
+"M0326","Phase 2","Account_B","Mel","Swiftplay","Swiftplay","Blue",1,25.15,11.72,9.05,2503,4007,340,695,6041,202,-289,12,5,5
+"M0331","Phase 2","Account_B","Brand","Swiftplay","Swiftplay","Blue",0,26.32,7.47,11.16,3116,3078,-30,-889,5574,120,-263,11,5,6
+"M0336","Phase 2","Account_B","Milio","Swiftplay","Swiftplay","Red",1,23.83,9.43,8.99,326620,4044,165,-232,7471,-307,-78,13,16,0
+"M0340","Phase 2","Account_B","Milio","Swiftplay","Swiftplay","Blue",0,36.82,6.81,8.75,326620,3519,-299,407,5975,345,1673,16,31,8
+"M0343","Phase 2","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",0,33.35,25.75,13.41,6617,2225,-20,-282,3826,462,399,19,37,0
+"M0360","Phase 2","Account_B","Nami","Classic (Draft/Ranked)","Normal Draft","Blue",1,31.03,22.15,12.71,4005,2249,-326,-822,3387,-592,-688,12,6,2
+"M0363","Phase 2","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",0,31.77,16.35,13.77,6620,2106,-617,-539,3131,-1529,-1356,17,28,3
+"M0364","Phase 2","Account_A","Nami","Classic (Draft/Ranked)","Normal Draft","Red",1,19.15,9.49,12.41,4005,2071,4,-279,3617,380,167,7,4,4
+"M0366","Phase 2","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,43.12,8.35,14.09,6620,2284,187,-202,3489,198,-455,21,52,3
+"M0372","Phase 2","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,31.72,8.96,13.84,6655,2483,-122,132,4406,229,-253,8,19,1
+"M0375","Phase 2","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",1,35.62,NA,12.75,6655,3008,439,-177,4628,-727,-501,7,14,0
+"M0388","Phase 2","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",0,36.15,13.91,13.48,6655,2508,1,-219,3813,125,-419,9,17,3
+"M0391","Phase 2","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",0,26.45,9.36,14.6,6655,2290,136,151,3401,-243,-290,7,5,2
+"M0394","Phase 2","Account_B","Mel","Swiftplay","Swiftplay","Red",1,16.62,10.71,7.16,6655,4587,448,174,6938,-397,-1787,9,0,5
+"M0403","Phase 2","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",0,38.5,20.77,12.66,6617,2021,-1230,-534,3396,-1020,-426,23,44,1
+"M0406","Phase 2","Account_B","Janna","Classic (Draft/Ranked)","Normal Draft","Blue",0,28.78,9.5,12.04,6617,2272,-497,-144,4042,-316,509,7,6,5
+"M0407","Phase 2","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",0,41.58,13.75,15.02,6655,2135,-232,-567,3777,411,267,9,18,3
+"M0411","Phase 2","Account_A","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,15.43,9.56,13.23,6655,2445,-126,-404,3669,-462,-809,6,1,0
+"M0416","Phase 2","Account_B","Nami","Swiftplay","Swiftplay","Blue",0,20.07,13.42,10.94,326617,3436,-287,222,6422,-74,576,9,4,3
+"M0417","Phase 2","Account_B","Nami","Swiftplay","Swiftplay","Red",1,26.87,7.61,12.42,326617,3032,-81,-275,4948,-36,205,9,9,6
+"M0418","Phase 2","Account_B","Nami","Swiftplay","Swiftplay","Blue",1,24.2,8.9,8.85,326617,3869,654,163,7071,648,2354,11,7,1
+"M0420","Phase 2","Account_B","Nami","Swiftplay","Swiftplay","Blue",0,25.18,NA,12.96,326617,3055,-539,-815,5696,-348,-654,10,5,1
+"M0426","Phase 2","Account_B","Nami","Swiftplay","Swiftplay","Red",1,26.68,9.59,11.12,326617,3053,-236,-485,5505,-290,-829,9,7,3
+"M0435","Phase 2","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,32.98,19.76,12,6617,2378,305,580,3706,305,829,19,41,1
+"M0436","Phase 2","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",1,18.82,NA,10.45,6655,4152,1571,648,6220,2514,1743,10,7,1
+"M0437","Phase 2","Account_B","Mel","Swiftplay","Swiftplay","Blue",0,22.85,11.99,12.04,6655,3094,-174,-458,5168,-443,-313,10,5,4
+"M0438","Phase 2","Account_B","Mel","Swiftplay","Swiftplay","Blue",0,28.77,11.73,9.23,6655,3585,-292,47,6795,248,-117,10,8,7
+"M0439","Phase 2","Account_A","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,18.17,16.3,16.17,6617,2032,-48,-373,3291,-32,-195,22,4,1
+"M0443","Phase 2","Account_B","Mel","Swiftplay","Swiftplay","Red",1,17.57,7.08,12.49,6655,3337,226,-512,5549,387,919,9,3,2
+"M0444","Phase 2","Account_B","Brand","Swiftplay","Swiftplay","Blue",0,23.68,8.14,14.91,6653,3386,-219,232,6007,-219,-11,8,4,1
+"M0445","Phase 2","Account_B","Mel","Swiftplay","Swiftplay","Red",0,26,4.76,11.82,6655,3440,12,556,5328,-157,650,3,8,3
+"M0448","Phase 2","Account_B","Mel","Swiftplay","Swiftplay","Red",0,23.75,9.95,10.05,6655,4294,279,68,6863,-14,268,7,5,3
+"M0449","Phase 2","Account_B","Mel","Swiftplay","Swiftplay","Red",0,22.95,5.14,13.19,6655,3192,173,-160,6047,-41,-981,7,6,5
+"M0455","Phase 2","Account_B","Nami","Swiftplay","Swiftplay","Red",0,25.42,21.77,12.35,324005,3131,-799,-927,5655,-1502,-873,9,14,3
+"M0458","Phase 2","Account_A","Nami","Swiftplay","Swiftplay","Red",1,25.12,3.74,9.02,326617,3722,213,263,6534,146,251,6,9,1
+"M0463","Phase 2","Account_B","Nami","Classic (Draft/Ranked)","Normal Draft","Blue",1,23.4,8.01,15.17,4005,2157,-290,294,3724,-204,627,3,3,2
+"M0469","Phase 2","Account_B","Milio","Swiftplay","Swiftplay","Blue",1,24.55,21.04,7.21,326620,5391,-900,-1347,9367,-374,103,22,19,0
+"M0473","Phase 2","Account_B","Milio","Swiftplay","Swiftplay","Blue",0,20.3,5.14,8.03,326620,4717,-453,-215,7769,-721,-1187,24,10,1
+"M0478","Phase 2","Account_B","Milio","Swiftplay","Swiftplay","Blue",1,17.85,NA,7.7,326620,5860,-163,618,9735,-75,830,23,6,1
+"M0481","Phase 2","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,22.33,0.28,9.62,6620,2909,441,795,4385,781,1129,19,14,1
+"M0486","Phase 2","Account_B","Mel","Swiftplay","Swiftplay","Blue",1,28.2,2.48,6,6655,6627,NA,NA,9666,NA,NA,12,10,7
+"M0489","Phase 2","Account_B","Brand","Classic (Draft/Ranked)","Normal Draft","Red",0,44.32,11.08,13.4,3116,2769,-33,-314,3774,-967,-1443,8,23,12
+"M0493","Phase 2","Account_B","Milio","Swiftplay","Swiftplay","Blue",0,18.7,6.14,7.68,326620,4903,-979,-1383,9135,-1022,-1214,22,8,1
+"M0498","Phase 2","Account_B","Nami","Classic (Draft/Ranked)","Normal Draft","Red",1,23.22,4.99,9.62,4005,2740,348,524,4567,1197,796,7,4,0
+"M0511","Phase 2","Account_B","Milio","Swiftplay","Swiftplay","Red",0,17.4,NA,9.12,326620,5945,100,1062,8466,-2012,-1694,24,5,0
+"M0518","Phase 2","Account_B","Milio","Swiftplay","Swiftplay","Red",1,19.4,15.05,6.62,326620,6361,-1490,-1482,10227,-502,-1076,30,6,1
+"M0533","Phase 2","Account_B","Nami","Swiftplay","Swiftplay","Blue",1,24.45,NA,8.29,324005,5586,-1882,-1626,9801,-25,1105,5,10,0
+"M0537","Phase 2","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,32.78,29.15,12.16,6655,2920,-902,-502,3948,-1658,-1479,6,13,0
+"M0539","Phase 2","Account_B","Nami","Swiftplay","Swiftplay","Blue",1,20.08,15.32,6.37,324005,6460,1120,1604,9812,1032,3209,7,2,2
+"M0542","Phase 2","Account_B","Velkoz","Classic (Draft/Ranked)","Normal Draft","Red",1,26.5,5.09,12.97,6655,2621,486,502,4382,1187,725,4,7,2
+"M0554","Phase 2","Account_B","Mel","Classic (Draft/Ranked)","Ranked Solo/Duo","Blue",0,15.75,9.51,14.55,6655,2337,38,260,3694,131,159,7,1,2
+"M0560","Phase 2","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",0,30.25,3.9,14.63,6655,2725,43,-493,3761,79,-723,3,13,3
+"M0573","Phase 2","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",1,30.9,13.49,11.77,6655,3204,694,-188,4816,577,-130,8,16,5
+"M0576","Phase 2","Account_B","Brand","Classic (Draft/Ranked)","Normal Draft","Red",1,22.88,4.68,12.73,3116,2611,165,-709,4038,129,-611,5,10,4
+"M0581","Phase 3","Account_B","Brand","Classic (Draft/Ranked)","Normal Draft","Blue",0,35.52,12.83,18.07,3116,2374,-846,-1039,3784,-1736,-1150,9,23,4
+"M0582","Phase 3","Account_A","Milio","Classic (Draft/Ranked)","Ranked Flex","Blue",0,40.6,9.2,10.76,6620,2616,-274,-569,4255,-901,-589,21,58,8
+"M0583","Phase 3","Account_A","Nami","Classic (Draft/Ranked)","Ranked Flex","Blue",0,31.62,9.84,9.79,4005,2736,103,153,4381,712,1044,7,15,4
+"M0585","Phase 3","Account_B","Vex","Classic (Draft/Ranked)","Normal Draft","Red",0,37.93,6.55,15.43,6655,2998,838,623,4457,572,-163,6,24,5
+"M0586","Phase 3","Account_B","Vex","Classic (Draft/Ranked)","Normal Draft","Red",1,36.03,13.23,13.18,6655,2972,596,683,4028,-33,452,3,19,2
+"M0587","Phase 3","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,32.93,11.83,14.4,6620,2188,-582,-340,3434,-839,-1260,20,33,3
+"M0588","Phase 3","Account_B","Vex","Classic (Draft/Ranked)","Normal Draft","Blue",1,35.2,10.29,16.19,6655,2315,-281,-427,3209,-379,-800,8,19,5
+"M0589","Phase 3","Account_B","Vex","Classic (Draft/Ranked)","Normal Draft","Blue",1,15.23,9.47,11.3,6655,3155,194,-31,4453,-141,139,8,0,3
+"M0590","Phase 3","Account_B","Vex","Classic (Draft/Ranked)","Normal Draft","Red",1,31.32,5.55,14.35,6655,2878,510,336,4003,64,-630,9,14,7
+"M0591","Phase 3","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",0,27.4,3.97,12.74,6620,2307,-226,-965,3354,-758,-1214,18,27,3
+"M0592","Phase 3","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",1,37.62,3.64,11.28,6655,2775,-59,70,4886,218,4,8,30,8
+"M0593","Phase 3","Account_B","Nami","Classic (Draft/Ranked)","Normal Draft","Red",1,20.7,18.39,9.36,4005,3333,893,896,5307,1641,2360,9,9,2
+"M0594","Phase 3","Account_B","Vex","Classic (Draft/Ranked)","Normal Draft","Red",0,37.88,5.45,11.94,6655,3048,147,-670,4567,202,-821,6,19,19
+"M0595","Phase 3","Account_B","Vex","Classic (Draft/Ranked)","Normal Draft","Red",0,38.05,2.3,12.67,6655,2600,-167,-728,4125,-136,568,6,24,16
+"M0596","Phase 3","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,21.43,9.97,11.61,6620,2513,-243,79,4320,-441,-852,14,12,4
+"M0597","Phase 3","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",1,44.42,6.44,15.62,6655,2617,437,1030,4078,270,906,5,31,11
+"M0598","Phase 3","Account_B","Vex","Classic (Draft/Ranked)","Ranked Flex","Red",1,28.62,9.54,15.48,6655,2249,-775,-59,3533,-894,-471,11,8,6
+"M0599","Phase 3","Account_B","Milio","Classic (Draft/Ranked)","Ranked Flex","Blue",1,45.63,4.44,13.57,6620,2307,-347,-661,3222,-621,-821,15,55,8
+"M0601","Phase 3","Account_B","Vex","Classic (Draft/Ranked)","Normal Draft","Red",0,28.22,13.39,12.46,6655,2804,-574,-991,4505,-179,-1223,7,7,3
+"M0603","Phase 3","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",0,28.05,13.95,12.47,6655,2596,-95,-428,4218,-427,-1003,7,16,1
+"M0604","Phase 3","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,32.68,7.65,11.37,6655,3171,249,915,5148,595,1019,9,18,9
+"M0605","Phase 3","Account_B","Mel","Classic (Draft/Ranked)","Ranked Solo/Duo","Blue",1,31.72,3.52,16.73,6655,2320,-133,-279,3604,-70,-679,11,13,6
+"M0606","Phase 3","Account_B","Mel","Classic (Draft/Ranked)","Ranked Solo/Duo","Blue",0,30.87,5,12.4,6655,2793,-514,-212,3926,-1465,-537,5,5,3
+"M0607","Phase 3","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",1,20.65,5.98,13.24,6655,2748,-410,1002,4486,409,2051,5,6,1
+"M0608","Phase 3","Account_B","Nami","Classic (Draft/Ranked)","Normal Draft","Blue",1,34.43,5.54,11.81,4005,2587,-57,452,3752,-1202,-115,6,22,3
+"M0609","Phase 3","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",0,28.55,3.69,12.79,6655,2789,347,171,4363,882,568,6,11,4
+"M0611","Phase 3","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,33.22,26.74,13.87,6655,2313,-547,-447,3590,-794,-1364,11,24,0
+"M0612","Phase 3","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,28.82,4.11,14.99,6620,2318,47,222,3428,-230,418,19,23,2
+"M0613","Phase 3","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",0,25.13,6.78,20.6,6655,2353,-108,-442,3333,-678,-1343,6,11,1
+"M0614","Phase 3","Account_B","Brand","Classic (Draft/Ranked)","Normal Draft","Blue",1,31.3,13.18,10.48,3116,2931,525,-23,4359,-142,-288,2,16,2
+"M0616","Phase 3","Account_B","Brand","Classic (Draft/Ranked)","Normal Draft","Blue",1,29.33,20.56,11.32,3116,2462,-874,-343,4588,142,826,10,13,4
+"M0617","Phase 3","Account_B","Brand","Classic (Draft/Ranked)","Normal Draft","Blue",0,16.13,7.99,13.61,6653,2952,-4,-352,4047,-1078,-1012,8,2,2
+"M0618","Phase 3","Account_B","Brand","Classic (Draft/Ranked)","Normal Draft","Blue",1,43.57,8.54,11.57,6653,2680,-114,264,4507,307,1107,8,18,2
+"M0619","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",0,28.97,12.03,11.93,6655,2281,-925,-446,3977,-1220,-1306,7,10,3
+"M0625","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Blue",1,29.23,3.25,12.73,3118,2602,-196,-363,3658,-272,-823,5,9,6
+"M0630","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Red",0,36.8,8.79,13.92,3118,3167,298,-368,4650,278,-380,8,15,10
+"M0632","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Red",0,37.87,4.37,11.51,3118,3114,434,-399,4827,1033,483,8,20,7
+"M0633","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Blue",1,22.77,10.1,10.13,3118,3137,301,1217,4830,276,1792,6,8,5
+"M0634","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Red",0,38.92,NA,16.44,3118,2211,-664,180,3306,-828,675,7,22,5
+"M0638","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Red",0,34.08,3.41,10.8,3118,3197,957,957,4986,1748,1660,7,20,8
+"M0645","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Blue",0,39.48,13.21,15.42,3118,2339,-655,-221,3466,-963,-404,5,23,1
+"M0646","Phase 4","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,20.93,10.65,13.12,6620,2158,145,179,3427,316,27,17,15,3
+"M0648","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Red",0,33.73,7.5,14.31,3118,2313,109,-266,4084,103,-908,7,20,3
+"M0649","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Blue",0,39.1,6.92,11.91,3118,2811,-161,769,3775,-953,558,7,26,5
+"M0651","Phase 4","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",0,30.65,18.02,12.38,6620,2401,-531,150,3822,-316,338,23,33,2
+"M0652","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Blue",1,13.38,12.19,10.59,3118,3322,920,849,NA,NA,NA,4,0,0
+"M0656","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",0,30.73,9.18,13.24,6655,2465,-269,373,4147,-1251,-198,6,5,3
+"M0657","Phase 4","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,28.53,19.44,14.72,6620,2423,46,322,3656,240,298,18,32,4
+"M0658","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Red",0,32.68,9.17,9.12,3118,3786,1618,1279,5211,1713,1592,7,17,2
+"M0659","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Blue",0,34.87,11.16,11.16,3118,3234,258,292,4969,405,703,8,14,3
+"M0663","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Ranked Solo/Duo","Blue",1,36.73,9.62,15.64,3118,2676,174,342,3905,246,380,8,21,13
+"M0670","Phase 4","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,27.67,4.14,10.73,6620,2782,481,186,4271,975,789,20,27,7
+"M0672","Phase 4","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",1,22.95,11.03,11.04,6620,2418,154,-383,3725,357,-23,19,16,3
+"M0680","Phase 4","Account_A","Milio","Classic (Draft/Ranked)","Ranked Flex","Blue",0,31.92,8.2,11.85,6620,2713,299,948,4709,1232,1443,17,30,0
+"M0684","Phase 4","Account_A","Zilean","Classic (Draft/Ranked)","Ranked Flex","Red",0,26.4,15.24,17.4,4005,2338,-729,-341,3385,-621,-328,4,7,1
+"M0687","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",1,7.32,NA,NA,NA,NA,NA,NA,NA,NA,NA,3,0,0
+"M0689","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,46.35,23.61,15.02,6655,2224,-299,-432,3306,-551,-542,8,31,6
+"M0690","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",0,48.88,7.4,9.37,6655,3425,985,777,5023,1335,1038,6,34,5
+"M0692","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",1,16.35,11.02,9.97,6655,3247,455,1516,5168,1320,2057,8,1,6
+"M0696","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Red",1,31.15,8.7,11.11,3118,3113,843,1004,4594,-127,995,9,20,2
+"M0697","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",1,30.58,17.92,12.19,6655,2919,103,-823,4418,260,-576,9,11,1
+"M0699","Phase 4","Account_B","Milio","Classic (Draft/Ranked)","Ranked Flex","Red",0,6.1,NA,NA,NA,NA,NA,NA,NA,NA,NA,4,0,1
+"M0702","Phase 4","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",0,38.43,4.94,11.56,6620,2513,197,187,4093,461,263,19,41,0
+"M0709","Phase 4","Account_B","Nami","Classic (Draft/Ranked)","Normal Draft","Blue",0,21.85,6.65,10.62,6620,2589,-423,-100,3887,-2006,-1267,7,7,2
+"M0711","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,31.7,8.79,17.22,6655,2392,-92,-113,3520,-135,-675,10,14,9
+"M0714","Phase 4","Account_B","Ahri","Classic (Draft/Ranked)","Normal Draft","Blue",0,39.08,8.1,14.59,3118,2502,415,279,3921,575,372,6,26,7
+"M0718","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",0,26.08,11.69,15.92,2503,2307,-394,-92,3558,-445,176,8,15,9
+"M0722","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",0,30.55,27.39,11.28,6655,3418,66,255,6239,418,-30,10,25,1
+"M0725","Phase 4","Account_A","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",1,24.85,16.14,10.01,6655,3656,1175,432,5487,1693,1262,9,9,3
+"M0732","Phase 4","Account_B","Mel","Swiftplay","Swiftplay","Red",0,12.6,NA,5.89,6655,6915,38,-398,NA,NA,NA,13,0,2
+"M0734","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",0,31.78,4.48,14.39,6655,2710,337,809,4156,776,1041,5,16,6
+"M0737","Phase 4","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Red",0,30.58,13.07,10.2,6620,2846,104,95,3996,-454,378,17,32,1
+"M0738","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",0,28.58,8.95,12.57,6655,2393,-424,-1274,3650,-915,-1295,14,15,2
+"M0741","Phase 4","Account_B","Velkoz","Classic (Draft/Ranked)","Ranked Flex","Red",0,30.25,8.08,12.22,6655,2806,16,-156,4077,-566,-726,7,22,2
+"M0742","Phase 4","Account_B","Velkoz","Classic (Draft/Ranked)","Ranked Flex","Red",0,47.85,10.55,12.28,6655,2502,-270,576,4051,-367,-93,9,43,7
+"M0743","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,18.08,7.3,11.03,6655,3192,599,87,5734,842,1030,10,3,5
+"M0746","Phase 4","Account_B","Milio","Classic (Draft/Ranked)","Normal Draft","Blue",1,32.08,4.24,13.9,6617,2274,-441,209,4138,60,1340,19,39,6
+"M0749","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Ranked Solo/Duo","Red",1,27.07,10.39,10.35,6655,3213,658,-69,4344,239,-1064,12,14,5
+"M0752","Phase 4","Account_B","Nami","Classic (Draft/Ranked)","Ranked Flex","Red",1,29.43,9.57,10.91,6620,2444,-153,206,3623,-618,-599,7,9,3
+"M0757","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,15.38,7.09,13.04,6655,3375,1166,-350,5214,1813,-86,13,0,1
+"M0759","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,39.47,NA,11.91,6655,3763,1650,716,5230,1938,869,11,32,4
+"M0760","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Blue",0,27.85,8.78,12.49,6655,2917,44,-90,4290,-112,-184,6,10,6
+"M0762","Phase 4","Account_B","Nami","Classic (Draft/Ranked)","Normal Draft","Red",1,26.47,7.42,13.39,6620,2338,-258,65,3588,-65,34,7,9,3
+"M0765","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Ranked Solo/Duo","Blue",1,13.5,10.31,11.55,6655,2672,285,240,NA,NA,NA,11,0,1
+"M0766","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Ranked Solo/Duo","Red",0,47.58,7.58,14.8,6655,2347,-1243,-279,3570,-1356,-518,10,38,7
+"M0767","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Ranked Solo/Duo","Red",1,30.98,6.18,13.56,6655,2313,-174,-698,3817,-28,-665,10,23,3
+"M0779","Phase 4","Account_B","Mel","Classic (Draft/Ranked)","Normal Draft","Red",1,40.13,5.27,16.14,6655,2489,164,66,3962,516,489,9,26,1
+"M0780","Phase 4","Account_B","Rakan","Classic (Draft/Ranked)","Ranked Flex","Red",1,26.9,9.75,10.88,3190,2620,-207,-220,4003,-749,-1236,7,14,6

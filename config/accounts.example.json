@@ -1,0 +1,18 @@
+{
+  "accounts": [
+    {
+      "alias": "Account_A",
+      "game_name": "YourRiotName1",
+      "tag_line": "EUW1",
+      "data_dir": "data/raw/YourRiotName1#EUW1",
+      "json_file": "matches_Account_A.json"
+    },
+    {
+      "alias": "Account_B",
+      "game_name": "YourRiotName2",
+      "tag_line": "EUW1",
+      "data_dir": "data/raw/YourRiotName2#EUW1",
+      "json_file": "matches_Account_B.json"
+    }
+  ]
+}
