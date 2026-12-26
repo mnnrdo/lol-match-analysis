@@ -97,6 +97,8 @@ function duels(root, M, name) {
         cols = [...top8.filter(c => extra.includes(c) || keep.includes(c) || fill.includes(c)), OTHERS];
       }
     }
+    // On a phone, the last column also holds the main champions that have no column of their own.
+    const hidden = everyone.filter(c => !cols.includes(c)), colLabel = c => c === OTHERS && hidden.length ? 'Reste' : label(c);
     const col = g => cols.includes(g) ? g : OTHERS;
 
     const total = sum(1, 1, (g, p, id) => id), cell = sum(0, 1, (g, p, id) => id + '|' + col(g)), phase = sum(1, 0, (g, p, id) => id + '|' + p);
@@ -133,7 +135,7 @@ function duels(root, M, name) {
     if (el('du-head').dataset.key !== headKey) {
       el('du-head').dataset.key = headKey;
       el('du-head').style.setProperty('--du-n', cols.length);
-      el('du-head').innerHTML = `<span role="columnheader"><span class="sr">Champion adverse</span></span><div class="du-sort" role="columnheader" aria-label="Trier">${victims ? [['t', 'Total'], ['k', '<i style="background:var(--c1)"></i>Éliminations'], ['a', '<i style="background:var(--c3)"></i>Aides']].map(([v, t]) => `<button type="button" data-k="sort" data-v="${v}">${t}</button>`).join('') : '<span>Mes morts ↓</span>'}</div><div class="du-cells"><span class="du-span">Mes champions</span>${cols.map(c => `<span role="columnheader">${narrow ? label(c) : chip('champ', c, label(c))}</span>`).join('')}</div><div class="du-ph"><span class="du-span">Phases, par partie</span>${PHASES.map(p => `<span role="columnheader">${chip('phase', p, 'P' + p).replace('>P', ` aria-label="Phase ${p}">P`)}</span>`).join('')}</div>`;
+      el('du-head').innerHTML = `<span role="columnheader"><span class="sr">Champion adverse</span></span><div class="du-sort" role="columnheader" aria-label="Trier">${victims ? [['t', 'Total'], ['k', '<i style="background:var(--c1)"></i>Éliminations'], ['a', '<i style="background:var(--c3)"></i>Aides']].map(([v, t]) => `<button type="button" data-k="sort" data-v="${v}">${t}</button>`).join('') : '<span>Mes morts ↓</span>'}</div><div class="du-cells"><span class="du-span">Mes champions</span>${cols.map(c => `<span role="columnheader">${narrow ? colLabel(c) : chip('champ', c, label(c))}</span>`).join('')}</div><div class="du-ph"><span class="du-span">Phases, par partie</span>${PHASES.map(p => `<span role="columnheader">${chip('phase', p, 'P' + p).replace('>P', ` aria-label="Phase ${p}">P`)}</span>`).join('')}</div>`;
     }
     if (narrow) el('du-head').querySelectorAll('.du-cells [role]').forEach((s, i) => s.className = champs.size && !champs.has(cols[i]) ? 'du-isoff' : '');
     root.querySelectorAll('[data-k=sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === sort));
@@ -153,7 +155,7 @@ function duels(root, M, name) {
       const open = r.id === openId, u = unit(r), nm = name(r.id);
       const cells = cols.map(c => {
         const x = cell(r.id + '|' + c), key = r.id + '|' + c, v = of(x);
-        if (x.n) info.set(key, [`${c === OTHERS ? 'Mes autres champions' : name(c)} contre ${nm}`, x]);
+        if (x.n) info.set(key, [`${c === OTHERS ? hidden.length ? 'Le reste de mes champions' : 'Mes autres champions' : name(c)} contre ${nm}`, x]);
         return `<div role="cell" data-cell="${key}" class="${x.n ? 'du-cell' : 'du-none'} ${x.n && x.n < FEW ? 'du-few' : ''} ${colClass(c)}">${!x.n ? '–' : (v ? disc(x, val(x), maxCell) : '<svg aria-hidden="true"></svg>') + `<span>${S.per ? nf[1].format(val(x)) : num(val(x))}</span>`}</div>`;
       }).join('');
       const ph = PHASES.map(p => phase(r.id + '|' + p));
@@ -171,7 +173,7 @@ function duels(root, M, name) {
       const show = (x, k) => x.n ? num(x[k] / unit(x)) : '';
       if (narrow) {
         const tr = (title, x, cls = '') => `<tr class="${cls} ${x.n < FEW ? 'du-few2' : ''}"><td>${title}</td><td>${x.n}</td>${parts.map(p => `<td>${show(x, p[2])}</td>`).join('')}</tr>`;
-        return `<div class="du-more-in"><table class="du-list2"><thead><tr><th></th><th>Parties</th><th>Élim.</th><th>Aides</th><th>Morts</th></tr></thead><tbody>${cols.map((c, i) => mine[i].n ? tr(label(c), mine[i]) : '').join('')}${ph.map((x, i) => x.n ? tr('Phase ' + (i + 1), x, 'du-phase') : '').join('')}</tbody></table></div>`;
+        return `<div class="du-more-in"><table class="du-list2"><thead><tr><th></th><th>Parties</th><th>Élim.</th><th>Aides</th><th>Morts</th></tr></thead><tbody>${cols.map((c, i) => mine[i].n ? tr(colLabel(c), mine[i]) : '').join('')}${ph.map((x, i) => x.n ? tr('Phase ' + (i + 1), x, 'du-phase') : '').join('')}</tbody></table></div>`;
       }
       const row = (title, tot, f, fp, cls = '') => `<div class="du-row ${cls}" role="row"><span role="rowheader">${title}</span><div class="du-tot" role="cell">${tot}</div><div class="du-cells">${mine.map((x, i) => `<span role="cell" class="${x.n < FEW ? 'du-zero' : ''} ${colClass(cols[i])}">${f(x, i)}</span>`).join('')}</div><div class="du-ph">${fp ? ph.map(x => `<span role="cell" class="${x.n < FEW ? 'du-zero' : ''}">${fp(x)}</span>`).join('') : ''}</div></div>`;
       return `<div class="du-more-in">${parts.map(([t, c, k]) => row(`<i style="background:var(--${c})"></i>${t}`, `<span>${show(r, k)}</span>`, x => show(x, k), x => show(x, k))).join('')}`
@@ -180,7 +182,7 @@ function duels(root, M, name) {
     el('du-body').innerHTML = rows.length ? rows.map(line).join('') : `<p class="du-empty">${!query ? 'Aucun champion avec ces filtres.' : !found.length ? 'Aucun champion ne porte ce nom.' : `Avec ces filtres, je n’ai jamais croisé ${list(found.slice(0, 3).map(name), 'ni')}.`}</p>`;
 
     // Key and buttons
-    el('du-key').innerHTML = `<span class="du-few"><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><circle class="du-a" r="6"/></svg>Pâle : moins de ${FEW} parties</span>${S.per && !query ? `<span>Classement : ${least} parties ou plus</span>` : ''}`;
+    el('du-key').innerHTML = `<span class="du-few"><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><circle class="du-a" r="6"/></svg>Pâle : moins de ${FEW} parties</span>${hidden.length ? `<span>Reste : ${hidden.map(name).join(', ')} et mes autres champions</span>` : ''}${S.per && !query ? `<span>Classement : ${least} parties ou plus</span>` : ''}`;
     const left = all.length - rows.length;
     root.querySelector('[data-k=more]').hidden = left <= 0;
     root.querySelector('[data-k=more]').textContent = `Voir ${Math.min(left, 2 * STEP)} de plus`;
@@ -205,7 +207,9 @@ function duels(root, M, name) {
     else if (k === 'more') S.count += 2 * STEP;
     else if (k === 'less') S.count = STEP;
     else if (k === 'reset') { champs.clear(); phases.clear(); S.find = el('du-find').value = ''; S.open = null; }
+    const next = root.querySelectorAll('.du-name').length;
     draw();
+    if (k === 'more') root.querySelectorAll('.du-name')[next]?.focus({ preventScroll: true });
     if (k === 'reset') el('du-find').focus({ preventScroll: true });
   });
   el('du-find').oninput = e => { S.find = e.target.value; S.open = null; S.count = STEP; draw(); };
@@ -223,8 +227,10 @@ function duels(root, M, name) {
     tip.innerHTML = `<b>${title}</b>${pl(x.n, 'partie')}${x.n < FEW ? ', à lire avec prudence' : ''}<br>${S.view === 'v' ? `${pl(x.k, 'élimination')}, ${pl(x.a, 'aide')}${per(x.k + x.a)}` : `Il m’élimine ${x.d}\u00a0fois${per(x.d)}`}`;
     const o = root.getBoundingClientRect(), left = e.clientX - o.left + 14;
     tip.style.left = Math.max(4, left + tip.offsetWidth > o.width - 4 ? left - tip.offsetWidth - 28 : left) + 'px';
-    tip.style.top = e.clientY - o.top - tip.offsetHeight - 12 + 'px';
+    const above = e.clientY - tip.offsetHeight - 12; // below the pointer when it would cover the headers
+    tip.style.top = (above < el('du-head').getBoundingClientRect().bottom ? e.clientY + 18 : above) - o.top + 'px';
   });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') tip.hidden = true; });
   root.addEventListener('pointerleave', () => tip.hidden = true);
 
   const fit = () => {

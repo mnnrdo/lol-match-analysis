@@ -151,7 +151,7 @@
 .du-body>:first-child{border-top:2px solid var(--ink)}
 .du-line{cursor:pointer}
 .du-line:hover,.du-line.du-open{background:color-mix(in srgb,var(--soft) 45%,transparent)}
-.du-name{display:block;width:100%;padding:3px 4px 3px 0;text-align:left;line-height:1.25}
+.du-name{display:block;scroll-margin-top:92px;width:100%;padding:3px 4px 3px 0;text-align:left;line-height:1.25}
 .du-name b{font-weight:600}
 .du-name .du-sub:after{content:'';display:inline-block;width:6px;height:6px;margin:0 0 2px 7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .du-open .du-name .du-sub:after{transform:translateY(4px) rotate(225deg)}

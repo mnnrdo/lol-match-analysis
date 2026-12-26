@@ -54,7 +54,7 @@ function matchups(root, M) {
 
   root.classList.add('mu-box');
   root.innerHTML = `<div class="mu-head">
-    ${root.previousElementSibling?.matches('h3') ? '' : '<h3>Mes adversaires</h3>'}
+    ${root.previousElementSibling?.matches('h3') ? '' : '<h3>Mes victoires selon l’adversaire</h3>'}
     <div class="mu-views seg" role="group" aria-label="Adversaires à comparer">
       <button type="button">Dans l’équipe adverse</button><button type="button">Support contre Support</button>
     </div>

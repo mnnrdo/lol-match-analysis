@@ -15,10 +15,10 @@
 <style>
 *{box-sizing:border-box}
 :root{--bg:#faf8f2;--panel:#fffefa;--ink:#172e31;--muted:#506568;--line:#d5dbd2;--soft:#e3efe8;--strong:#075b54;
---c1:#00846f;--c2:#c2552d;--c3:#3d63c9;--c4:#8a6600;--onbar:#fff;--code:#f1efe5;
+--c1:#00846f;--c2:#bd502a;--c3:#3d63c9;--c4:#8a6600;--c5:#a34f97;--c6:#8b989a;--onbar:#fff;--code:#f1efe5;
 --title:Georgia,'Times New Roman',serif;--sans:'Segoe UI',system-ui,-apple-system,sans-serif;--mono:Consolas,ui-monospace,monospace}
 @media screen{[data-theme=dark]{color-scheme:dark;--bg:#101622;--panel:#182131;--ink:#f0f3fa;--muted:#a9b6ca;--line:#313d50;--soft:#1f3a3f;--strong:#86e2d2;
---c1:#2fae9c;--c2:#d9774f;--c3:#6f8fe8;--c4:#b8902a;--onbar:#0d1420;--code:#131b29}}
+--c1:#2fae9c;--c2:#d9774f;--c3:#6f8fe8;--c4:#b8902a;--c5:#c178b6;--c6:#8492a6;--onbar:#0d1420;--code:#131b29}}
 html{scroll-behavior:smooth;scroll-padding-top:118px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
 .wrap{width:min(1240px,92vw);margin:auto}
@@ -59,6 +59,8 @@ h2{font:500 clamp(28px,3.3vw,43px)/1.13 var(--title);letter-spacing:-.028em;max-
 .answer{font-size:clamp(17px,1.45vw,19.5px);max-width:46em;margin-top:13px;text-wrap:pretty}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;margin-top:28px;align-items:stretch}
 .s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}
+.part{grid-column:1/-1;margin-top:30px}.part:first-child{margin-top:0}.say{align-self:center;padding:14px 26px 14px 0}.say.rt{padding:14px 0 14px 26px}.stack>.say{align-self:auto;flex:1 1 auto;padding:10px 0;display:flex;flex-direction:column;justify-content:center}
+.part h3,.say h3{font:500 clamp(22px,1.9vw,26px)/1.22 var(--title);letter-spacing:-.02em;text-wrap:balance}.part p,.say p{font-size:17px;line-height:1.58;color:var(--muted);max-width:46em;margin-top:7px;text-wrap:pretty}
 .stack{display:flex;flex-direction:column;gap:18px}.stack>figure{flex:1 1 auto}
 figure{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px 16px;min-width:0;display:flex;flex-direction:column}
 .fh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
@@ -70,13 +72,13 @@ figure{background:var(--panel);border:1px solid var(--line);border-radius:10px;p
 .plot text{paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round;font:13px var(--sans);fill:var(--muted);font-variant-numeric:tabular-nums}
 .plot text.v{fill:var(--ink);font-weight:650;font-size:14px}.plot text.n{fill:var(--ink)}
 .plot .flow text{stroke:none}.plot .zone text.v{stroke:color-mix(in srgb,var(--c1) 8%,var(--panel))}.plot text.big{font:500 25px var(--title);fill:var(--ink)}
-.gl{stroke:var(--line)}.ref{stroke:var(--muted);stroke-dasharray:4 4}
+.gl{stroke:var(--line)}.ref{stroke:var(--muted);stroke-dasharray:4 4}.patch{stroke:var(--ink);stroke-width:1.5}
 [data-k]{transition:opacity .15s}.dim{opacity:.18}
 .note{font-size:14px;line-height:1.5;color:var(--muted);margin-top:10px}
 .legend{display:flex;flex-wrap:wrap;gap:3px 17px;font-size:14px;color:var(--muted);margin-top:10px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
 .mk{white-space:nowrap;margin-left:6px}.mk i{display:inline-block;vertical-align:middle;margin-right:6px}
-.mk .bar2{width:20px;height:3px;background:var(--c2)}.mk .dash{width:20px;border-top:2px dashed var(--muted)}
+.mk .bar2,.mk .bar3{width:20px;height:3px;background:var(--ink)}.mk .bar3{transform:rotate(-14deg)}.mk .dash{width:20px;border-top:2px dashed var(--muted)}
 .mk .band{width:34px;height:12px;border-radius:3px;background:linear-gradient(90deg,transparent 15px,var(--muted) 15px 19px,transparent 19px),color-mix(in srgb,var(--muted) 35%,transparent)}.mk:first-child{margin-left:0}
 .kept{display:flex;align-items:center;gap:8px 20px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:14px;line-height:1.4;color:var(--muted)}
 .kept b{display:block;font:500 32px/1.1 var(--title);color:var(--ink)}.kept>i{font-style:normal;font-size:24px;color:var(--c1)}.kept>i+p b{color:var(--strong)}.kept .why{border-left:1px solid var(--line);margin-left:12px;padding-left:28px;font-size:14.5px;max-width:36em}
@@ -108,6 +110,8 @@ th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);verti
 thead th{font-weight:600;color:var(--muted)}tbody th{font-weight:550}
 .scroll{overflow-x:auto;background:linear-gradient(90deg,var(--panel) 40%,transparent) 0 0/36px 100% no-repeat local,linear-gradient(270deg,var(--panel) 40%,transparent) 100% 0/36px 100% no-repeat local,linear-gradient(90deg,#10162238,transparent) 0 0/12px 100% no-repeat,linear-gradient(270deg,#10162238,transparent) 100% 0/12px 100% no-repeat}
 .end{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 40px;margin-top:26px}.end h3{font:500 22px/1.25 var(--title)}.end p{font-size:16px;margin-top:7px}[data-chart=styles] th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;padding-right:12px}
+.next{margin-top:32px;font-size:17px;max-width:46em}.next b{display:block;font:500 22px/1.25 var(--title);margin-bottom:5px}
+.tools .sub{flex-basis:100%;margin:0}.tall{max-height:380px;overflow:auto}.tall thead th{position:sticky;top:0;z-index:2;background:var(--panel)}
 /* terms */
 .t{font-weight:650;border-bottom:1.5px dotted var(--c1);display:inline;line-height:1.35}
 .t:hover,.t[aria-expanded=true]{background:var(--soft)}
@@ -131,7 +135,8 @@ dialog button{font-weight:600;padding:4px 0 10px}
 .more{font-weight:650;color:var(--strong);padding:14px 0}
 footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 40px;font-size:14px;color:var(--muted)}footer p+p{margin-top:8px}
 @media(max-width:1000px){.s8,.s7,.s5,.s4,.s6{grid-column:span 12}.s6.keep{grid-column:span 6}.stack{flex-direction:row}.stack>figure{flex:1 1 0}.found{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px}.mbody{grid-template-columns:minmax(0,1fr)}.lab{display:none}}
-@media(max-width:700px){#mcmp{display:flex;width:100%}#mcmp button{flex:1;padding:5px 4px;font-size:12.5px}
+@media(max-width:1000px){.say,.say.rt{padding:12px 0 0}.stack>.say{flex:1 1 0}}
+@media(max-width:700px){.plot table :is(th,td):first-child{position:sticky;left:0;z-index:1;background:var(--panel);padding-right:12px}.part{margin-top:18px}#mcmp{display:flex;width:100%}#mcmp button{flex:1;padding:5px 4px;font-size:12.5px}
 body{font-size:16px}.stack{flex-direction:column}.stack>figure{flex:none}.top{flex-wrap:wrap;gap:8px 10px;padding-top:9px}.brand small{display:none}.brand svg{width:32px;height:32px}
 #profiles{order:3;width:100%}#profiles button{flex:1;padding:6px 4px}.hero{padding:32px 0 20px}section.q{padding-top:42px}.s6.keep{grid-column:span 12}
 figure{padding:15px 14px 13px}.found b{font-size:27px}.gal,.take,.end,.steps{grid-template-columns:minmax(0,1fr)}.steps li:after{content:none}dialog{overflow:auto}dialog button{position:sticky;left:0;top:0;background:#fff}dialog img{width:900px;max-width:none}.minis,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}html{scroll-padding-top:142px}
@@ -165,8 +170,8 @@ __CSS__
   <div class="hero" id="debut">
     <h1>Ai-je progressé en 723 parties ?</h1>
     <p class="lead" id="lead"></p>
-    <div class="grid"><figure class="s12" data-chart="hero"><div class="fh"><h2>Mon score de vision par minute, sur 723 parties</h2><button class="tb" aria-expanded="false">Valeurs</button></div>
-      <p class="sub">Tous rôles et modes confondus. Moyenne sur 29 parties au maximum.</p><div class="plot"></div><div class="kept"><p><b>723</b>toutes les parties</p><i aria-label="dont">→</i><p><b>338</b>Support, Normal Draft</p><p class="why">Au début, je jouais surtout en Swiftplay et souvent à un autre rôle. Je mesure donc ma progression sur ces 338 parties.</p></div></figure></div>
+    <div class="grid"><figure class="s12" data-chart="hero"><div class="fh"><h2>Mon score de vision par minute</h2><button class="tb" aria-expanded="false">Valeurs</button></div>
+      <p class="sub">En vert, les 338 parties que je compare. En gris, toutes mes parties. Moyenne sur 29 parties au maximum.</p><div class="plot"></div><div class="kept"><p><b>723</b>toutes les parties</p><i aria-label="dont">→</i><p><b>338</b>Support, Normal Draft</p><p class="why">Au début, je jouais surtout en Swiftplay et souvent à un autre rôle. Je mesure donc ma progression sur ces 338 parties.</p></div></figure></div>
     <div class="found" id="found"></div>
   </div>
   <div id="sections"></div>
@@ -175,7 +180,7 @@ __CSS__
     <div class="tools" style="margin-top:0"><select id="fc" aria-label="Champion"></select><select id="fp" aria-label="Phase"><option value="">Toutes les phases</option><option value="1">Phase 1</option><option value="2">Phase 2</option><option value="3">Phase 3</option><option value="4">Phase 4</option></select><select id="fq" aria-label="File de jeu"></select><select id="fw" aria-label="Résultat"><option value="">Victoires et défaites</option><option value="1">Victoires</option><option value="0">Défaites</option></select><span class="lab" id="fn" style="display:inline"></span></div>
     <p class="sub swipe">Le tableau défile vers la droite.</p><div class="scroll" style="margin-top:14px"><table id="games"></table></div><button class="more" id="moreg">Afficher 50 parties de plus</button></details>
   <details class="annex" id="annexe-figures"><summary>Les figures du rapport R</summary><p class="sub" style="margin-bottom:18px">J’ai conservé les titres d’origine des vingt figures réalisées avec ggplot2. Sélectionnez une figure pour l’agrandir.</p><div class="gal" id="gal"></div></details>
-  <footer><p>J’ai analysé en R les données de l’API de Riot Games. J’ai remplacé les pseudonymes et les identifiants des parties. <a href="https://github.com/mnnrdo/lol-match-analysis">Voir le code sur GitHub</a></p>
+  <footer><p>J’ai analysé en R les données de l’API de Riot Games. J’ai remplacé les pseudonymes et les identifiants des parties. <a href="https://github.com/mnnrdo/lol-match-analysis">Voir le code sur GitHub</a> · <a href="https://mnnrdo.github.io">Mon portfolio</a></p>
   <p>This project isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></footer>
 </main>
 <div id="pop" role="tooltip" hidden></div><div id="tip" hidden></div>

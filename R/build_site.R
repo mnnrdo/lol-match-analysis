@@ -198,7 +198,7 @@ model <- list(
   coefs = coefs, auc_kda = calc_auc(te$win, te$kda), kda_gap = c(calc_auc(te$win, te$prob) - calc_auc(te$win, te$kda)),
   hits = hit(te$prob), hits_kda = hit(te$prob_k), n_test = nrow(te),
   preds = lapply(order(te$prob), function(i) c(round(100 * te$prob[i], 4), te$win[i])),
-  brier = mean((te$prob - te$win)^2), n_sess_shared = length(intersect(tr$session_id, te$session_id)))
+  brier = mean((te$prob - te$win)^2), brier_kda = mean((te$prob_k - te$win)^2), n_sess_shared = length(intersect(tr$session_id, te$session_id)))
 model$kda_gap <- c(model$kda_gap, boot_sessions(te, function(d) calc_auc(d$win, d$prob) - calc_auc(d$win, d$kda)))
 # Difference between the two gaps: is the gold gap really larger in Swiftplay?
 gold_dd <- { g2 <- function(x) gap(subset(x, mode_clean == "Swiftplay")) - gap(subset(x, mode_clean != "Swiftplay"))

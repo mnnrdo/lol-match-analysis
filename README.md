@@ -24,7 +24,7 @@ En Swiftplay, je reçois plus d’or par minute. Ce mode représente 41 % de mes
 
 **Après deux défaites de suite, je ne constate pas de baisse nette de mon taux de victoire.** À partir de la troisième partie d’une session, j’ai gagné 34 parties sur 68 après au moins deux défaites consécutives, contre 113 sur 233 dans les autres cas. Cette comparaison porte uniquement sur les sessions que j’ai poursuivies. Elle ne permet pas de décider s’il fallait s’arrêter.
 
-**Ma quête de Support est terminée plus tôt.** L’objet de départ du Support évolue quand il rapporte de l’or, jusqu’à la fin de sa quête. En Normal Draft, la moitié de mes quêtes est finie à 13:18 en dernière période, contre 15:46 en première. Pour le Support adverse, cette durée ne change presque pas : 13:50 contre 13:49. L’écart moyen évolue de **2,4 minutes** en ma faveur (1,7 à 3,2), et reste le même à champion et compte égaux. Je ne sais pas pourquoi j’accélère.
+**Ma quête de Support est terminée plus tôt.** L’objet de départ du Support évolue quand il rapporte de l’or, jusqu’à la fin de sa quête. En Normal Draft, la moitié de mes quêtes est finie à 13:18 en dernière période, contre 15:46 en première. Pour le Support adverse, cette durée ne change presque pas : 13:50 contre 13:49. L’écart moyen évolue de **2,4 minutes** en ma faveur (1,7 à 3,2). L’estimation reste proche après ajustement sur le champion et le compte : 2,3 minutes (1,4 à 3,2). Je ne sais pas pourquoi j’accélère.
 
 ## Comment j’ai mené l’étude
 
